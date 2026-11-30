@@ -350,3 +350,45 @@ code.ref{font-family:var(--font-mono);font-size:.78rem;color:var(--text2);}
 .table-compacte{font-size:.85rem;margin-bottom:1.25rem;}
 .marge-haut{margin-top:1rem;}
 .drag-cell{color:var(--text3);cursor:grab;width:30px;}
+/* ── Demandes de téléphone (port de ?page=requests) ── */
+.entete-demandes{justify-content:space-between;flex-wrap:wrap;gap:.75rem;}
+.lien-public{display:flex;align-items:center;gap:.6rem;font-size:.85rem;color:var(--text2);flex-wrap:wrap;}
+.lien-public code{font-family:var(--font-mono);font-size:.78rem;background:var(--bg3);padding:.3rem .6rem;border-radius:6px;word-break:break-all;}
+.btn-petit{font-size:.78rem!important;padding:.35rem .8rem!important;}
+.sans-soulignement{text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
+.defilement-x{overflow-x:auto;}
+.attenue{opacity:.6;}
+.numero-demande{font-family:var(--font-mono);font-weight:700;color:var(--primary);}
+.retour-liste{margin-bottom:1rem;} .retour-liste a{color:var(--primary);font-size:.85rem;}
+.entete-flex{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+.entete-actions{display:flex;gap:.5rem;align-items:center;} .entete-actions a{text-decoration:none;}
+.bandeau-demandeur{padding:.7rem 1.5rem;background:var(--bg3);border-bottom:1px solid var(--border);font-size:.88rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;}
+.demande-colonnes{padding:1.5rem;display:flex;gap:2rem;flex-wrap:wrap;}
+.demande-colonne{flex:1;min-width:300px;}
+.titre-colonne{color:var(--primary);margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:5px;}
+.table-fiche{font-size:.85rem;} .table-fiche td:first-child{color:var(--text2);width:190px;}
+.encart{background:var(--bg3);border-radius:var(--radius-sm);padding:.85rem 1rem;margin-top:.75rem;margin-bottom:.75rem;}
+.encart-alerte{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25);font-size:.85rem;color:var(--text2);}
+.encart-titre{font-size:.72rem;font-weight:700;color:var(--text2);text-transform:uppercase;margin-bottom:.35rem;}
+.pre-ligne{font-size:.88rem;white-space:pre-line;}
+.dotation{margin-top:.6rem;}
+.lier-agent{display:flex;gap:.5rem;align-items:center;}
+.flex-1{flex:1;}
+.card-corps{padding:1.5rem;}
+.choix-circuit{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.6rem .9rem;}
+.choix-circuit select{flex:1;min-width:220px;}
+#circuit-table{font-size:.85rem;} #circuit-table tr[draggable=true]{opacity:.85;}
+.col-poignee{width:30px;} .col-action{width:40px;} .col-avis{max-width:280px;}
+.champ-manquant{border-color:rgba(245,158,11,.6)!important;}
+.actions-circuit{display:flex;gap:.75rem;margin-top:1rem;flex-wrap:wrap;align-items:center;}
+.ligne-courante{background:var(--primary-dim);}
+.tres-petit{font-size:.72rem;}
+.lien-visa{font-size:.78rem;color:var(--primary);padding:0;}
+.actions-demande{display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-start;}
+.actions-demande form{display:inline;}
+.centre-v{align-self:center;}
+.zone-refus{flex-basis:100%;background:rgba(220,38,38,.04);border:1px solid rgba(220,38,38,.2);border-radius:8px;padding:.6rem .9rem;}
+.zone-refus summary{cursor:pointer;font-size:.85rem;color:var(--danger);font-weight:600;}
+.zone-refus-corps{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:.75rem;align-items:center;}
+.actions-demande .form-refus{display:flex;gap:.5rem;flex:1;min-width:280px;} .form-refus input{flex:1;}
+.ligne-historique{display:flex;gap:1rem;padding:.4rem 0;border-bottom:1px solid var(--border);font-size:.83rem;}

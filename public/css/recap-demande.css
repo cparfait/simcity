@@ -1,0 +1,22 @@
+/* Récapitulatif imprimable d'une demande (port de ?page=pdf_demande), limité à .page-recap. */
+.page-recap{font-family:sans-serif;padding:1.5rem;font-size:13px;color:#111;background:#fff;min-height:100vh;}
+.page-recap *{box-sizing:border-box;}
+.page-recap .entete{display:grid;grid-template-columns:200px 1fr 200px;align-items:center;border-bottom:2px solid #000;padding-bottom:.75rem;margin-bottom:1.25rem;}
+.page-recap .logo{max-height:60px;max-width:170px;object-fit:contain;}
+.page-recap h1{margin:0;font-size:1.15rem;text-align:center;color:#111;}
+.page-recap .numero{margin:.25rem 0 0;font-size:.85rem;font-weight:700;text-align:center;}
+.page-recap .depot{margin:.15rem 0 0;font-size:.75rem;color:#555;text-align:center;}
+.page-recap .section{margin-bottom:1.1rem;}
+.page-recap h3{font-size:.92rem;margin-bottom:.4rem;border-bottom:1px solid #ddd;padding-bottom:.25rem;color:#111;}
+.page-recap table{width:100%;border-collapse:collapse;margin-top:.4rem;}
+.page-recap th,.page-recap td{border:1px solid #ccc;padding:6px 8px;text-align:left;font-size:.82rem;vertical-align:top;}
+.page-recap th{background:#f5f5f5;}
+.page-recap .l220{width:220px;} .page-recap .l170{width:170px;} .page-recap .l110{width:110px;} .page-recap .l90{width:90px;}
+.page-recap .pre{white-space:pre-line;}
+.page-recap .vide{text-align:center;font-style:italic;color:#999;}
+.page-recap .refus{color:#dc2626;font-size:.82rem;margin-top:.5rem;}
+.page-recap .livre{color:#059669;font-size:.82rem;margin-top:.5rem;}
+.page-recap .nota{font-size:.75rem;color:#444;border:1px solid #ddd;background:#fafafa;padding:.5rem .75rem;margin-top:1rem;line-height:1.5;}
+.page-recap .toolbar{display:flex;justify-content:flex-end;gap:.5rem;margin-bottom:1rem;}
+.page-recap .toolbar button{padding:.5rem 1rem;border-radius:8px;border:1px solid #cbd5e1;background:var(--primary);color:#fff;font-size:.85rem;cursor:pointer;font-weight:600;}
+@media print{@page{margin:1cm;} .no-print{display:none!important;} body{background:#fff;}}

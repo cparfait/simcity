@@ -8,6 +8,7 @@
  * « en_cours » plus de DUREE_MAX (processus tué) est close en erreur au passage
  * suivant, pour ne pas bloquer la tâche indéfiniment.
  */
+import { relancerValideurs } from "@/modules/demandes/server";
 import { prisma } from "@/server/db";
 import { journal } from "@/server/log";
 import { sauvegarder } from "@/server/sauvegarde";
@@ -29,12 +30,14 @@ export const TACHES: Record<string, { libelle: string; executer: () => Promise<I
   },
   relances: {
     libelle: "Relance des valideurs des demandes de téléphone",
-    // Le module Demandes (circuit de visas, modèles d'e-mails) n'est pas encore porté.
-    // La tâche existe pour que la crontab et le journal soient en place dès maintenant.
-    executer: async () => ({
-      status: "ignoree",
-      message: "Module Demandes de téléphone pas encore porté : aucune relance envoyée.",
-    }),
+    executer: async () => {
+      const { envoyees, echecs } = await relancerValideurs();
+      if (!envoyees && !echecs) return { status: "ok", message: "Aucun valideur à relancer." };
+      return {
+        status: "ok",
+        message: `${envoyees} relance(s) envoyée(s)${echecs ? `, ${echecs} en échec` : ""}.`,
+      };
+    },
   },
 };
 
