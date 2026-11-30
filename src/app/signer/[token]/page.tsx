@@ -1,3 +1,4 @@
+import { ScriptsApres } from "@/components/scripts-apres";
 import { formatPhone } from "@/lib/format";
 import { dateHeure } from "@/lib/libelles";
 import { contenu, etat } from "@/modules/bons/server";
@@ -18,7 +19,7 @@ export default async function Signer({
   searchParams: Promise<{ signe?: string }>;
 }) {
   const jeton = (await params).token.replace(/[^a-zA-Z0-9]/g, "");
-  const { nonce, csrf } = await contexteAnonyme();
+  const { csrf } = await contexteAnonyme();
   const bon = jeton
     ? await prisma.bon.findUnique({
         where: { token: jeton },
@@ -26,7 +27,7 @@ export default async function Signer({
       })
     : null;
   const e = bon ? etat(bon) : null;
-  const scripts = <script src="/js/signature.js" nonce={nonce} />;
+  const scripts = <ScriptsApres srcs={["/js/signature.js"]} />;
 
   // Signature qui vient d'aboutir.
   if (bon && e === "signed" && (await searchParams).signe === "1") {

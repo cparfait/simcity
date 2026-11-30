@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { ScriptsApres } from "@/components/scripts-apres";
 import { fondConnexion } from "@/lib/theming";
 import { getSetting } from "@/server/config-store";
 import { getCurrentUser } from "@/server/guards";
@@ -12,7 +13,7 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   if (await getCurrentUser()) redirect("/");
-  const { nonce, csrf, flashes } = await contexteAnonyme();
+  const { csrf, flashes } = await contexteAnonyme();
   const next = (await searchParams).next ?? "";
   const fond = fondConnexion(await getSetting("ui_primary_color", ""));
   return (
@@ -28,7 +29,7 @@ export default async function LoginPage({
               {message}
             </div>
           ))}
-          {flashes.length ? <script src="/js/flash-clear.js" nonce={nonce} /> : null}
+          {flashes.length ? <ScriptsApres srcs={["/js/flash-clear.js"]} /> : null}
           <form
             method="POST"
             action={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}

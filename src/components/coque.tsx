@@ -1,3 +1,4 @@
+import { ScriptsApres } from "@/components/scripts-apres";
 import { ConfigAjoutRapide, type Option } from "@/components/ui";
 import { entreeActive, MENU } from "@/lib/navigation";
 import type { Flash, FlashCategory } from "@/server/flash";
@@ -7,7 +8,6 @@ type Props = {
   user: CurrentUser;
   pathname: string;
   flashes: Flash[];
-  nonce: string | undefined;
   demandesEnCours: number;
   operateurs: { name: string | null; website: string | null }[];
   csrf: string;
@@ -29,7 +29,6 @@ export function Coque({
   user,
   pathname,
   flashes,
-  nonce,
   demandesEnCours,
   operateurs,
   csrf,
@@ -136,7 +135,7 @@ export function Coque({
                 <div>{message}</div>
               </div>
             ))}
-            <script src="/js/flash-clear.js" nonce={nonce} />
+            <ScriptsApres srcs={["/js/flash-clear.js"]} />
           </div>
         ) : null}
         <div className="content">{children}</div>
@@ -207,8 +206,8 @@ export function Coque({
         </div>
       </div>
       <ConfigAjoutRapide services={qaServices} operateurs={qaOperateurs} />
-      <script src="/js/coque.js" nonce={nonce} />
-      <script src="/js/simcity.js" nonce={nonce} />
+      <ScriptsApres srcs={["/js/coque.js"]} />
+      <ScriptsApres srcs={["/js/simcity.js"]} />
     </div>
   );
 }

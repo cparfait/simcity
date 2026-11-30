@@ -6,6 +6,7 @@ import {
   ModaleHistorique,
   ModaleProposition,
 } from "@/components/parc";
+import { ScriptsApres } from "@/components/scripts-apres";
 import { Csrf, Modale, Onglets, type Option } from "@/components/ui";
 import { formatPhone } from "@/lib/format";
 import { statut } from "@/lib/libelles";
@@ -298,7 +299,7 @@ export default async function Lignes({
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
-  const { csrf, nonce } = await contextePage();
+  const { csrf } = await contextePage();
   const onglet = ongletLignes((await searchParams).tab);
   const archive = onglet === "archive";
   const action = `/lignes?tab=${onglet}`;
@@ -791,7 +792,7 @@ export default async function Lignes({
 
       <ModaleHistorique />
       <ModaleProposition />
-      <script src="/js/parc.js" nonce={nonce} />
+      <ScriptsApres srcs={["/js/parc.js"]} />
     </>
   );
 }

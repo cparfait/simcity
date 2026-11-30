@@ -6,6 +6,7 @@ import {
   ModaleHistorique,
   ModaleProposition,
 } from "@/components/parc";
+import { ScriptsApres } from "@/components/scripts-apres";
 import { Csrf, Modale, Onglets, type Option } from "@/components/ui";
 import { formatPhone } from "@/lib/format";
 import { statut } from "@/lib/libelles";
@@ -324,7 +325,7 @@ export default async function Materiels({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const { csrf, nonce } = await contextePage();
+  const { csrf } = await contextePage();
   const sp = await searchParams;
   const onglet = ongletMateriels(sp.tab);
   const f = lireFiltres(sp);
@@ -633,7 +634,7 @@ export default async function Materiels({
       <FormulaireMateriel act="edit" action={action} csrf={csrf} listes={listes} />
       <ModaleHistorique />
       <ModaleProposition />
-      <script src="/js/parc.js" nonce={nonce} />
+      <ScriptsApres srcs={["/js/parc.js"]} />
     </>
   );
 }

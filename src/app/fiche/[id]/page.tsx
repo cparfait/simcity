@@ -1,5 +1,5 @@
-import { headers } from "next/headers";
 import { ContenuFiche } from "@/components/fiche-agent";
+import { ScriptsApres } from "@/components/scripts-apres";
 import { readFlashes } from "@/server/flash";
 import { idDeRoute, requireUser } from "@/server/guards";
 import { csrfToken } from "@/server/http";
@@ -13,7 +13,6 @@ export const metadata = { title: "Fiche utilisateur – SimCity" };
 export default async function FicheCadre({ params }: { params: Promise<{ id: string }> }) {
   await requireUser();
   const id = idDeRoute((await params).id);
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const [csrf, flashes] = await Promise.all([csrfToken(), readFlashes()]);
   return (
     <div className="cadre-fiche" data-csrf={csrf}>
@@ -24,12 +23,12 @@ export default async function FicheCadre({ params }: { params: Promise<{ id: str
               <div>{m}</div>
             </div>
           ))}
-          <script src="/js/flash-clear.js" nonce={nonce} />
+          <ScriptsApres srcs={["/js/flash-clear.js"]} />
         </div>
       ) : null}
       <ContenuFiche id={id} csrf={csrf} cadre />
-      <script src="/js/simcity.js" nonce={nonce} />
-      <script src="/js/bon.js" nonce={nonce} />
+      <ScriptsApres srcs={["/js/simcity.js"]} />
+      <ScriptsApres srcs={["/js/bon.js"]} />
     </div>
   );
 }

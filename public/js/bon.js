@@ -17,11 +17,11 @@
       }, secours);
     } else secours();
   });
-  // Sur le bon imprimable, simcity.js n'est pas chargé : confirmations gérées ici.
-  if (!window.SimCity) {
-    document.addEventListener('submit', function (ev) {
-      var msg = ev.target.getAttribute && ev.target.getAttribute('data-confirm');
-      if (msg && !window.confirm(msg)) ev.preventDefault();
-    });
-  }
+  // Sur le bon imprimable, simcity.js n'est pas chargé : confirmations gérées ici
+  // (testé à la soumission : l'ordre de chargement des scripts n'est pas garanti).
+  document.addEventListener('submit', function (ev) {
+    if (window.SimCity) return;
+    var msg = ev.target.getAttribute && ev.target.getAttribute('data-confirm');
+    if (msg && !window.confirm(msg)) ev.preventDefault();
+  });
 })();

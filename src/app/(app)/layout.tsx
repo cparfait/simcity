@@ -3,7 +3,7 @@ import { prisma } from "@/server/db";
 import { contextePage } from "@/server/page";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, pathname, flashes, nonce, csrf } = await contextePage();
+  const { user, pathname, flashes, csrf } = await contextePage();
   const [demandesEnCours, operateurs, services, tousOperateurs] = await Promise.all([
     prisma.request.count({ where: { status: { in: ["a_qualifier", "en_validation"] } } }),
     prisma.operator.findMany({
@@ -21,7 +21,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       user={user}
       pathname={pathname}
       flashes={flashes}
-      nonce={nonce}
       demandesEnCours={demandesEnCours}
       operateurs={operateurs}
       csrf={csrf}

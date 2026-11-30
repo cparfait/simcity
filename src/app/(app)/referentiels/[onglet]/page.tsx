@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { APorter } from "@/components/a-porter";
+import { ScriptsApres } from "@/components/scripts-apres";
 import {
   BarreRecherche,
   BoutonModifier,
@@ -10,6 +10,8 @@ import {
   Modale,
   Onglets,
 } from "@/components/ui";
+import { sousOnglet } from "@/modules/parametres/server";
+import { VueParametres } from "@/modules/parametres/vues";
 import {
   CATEGORIES_MODELE,
   type CleOnglet,
@@ -243,10 +245,16 @@ function Cellule({
   return <>{t}</>;
 }
 
-export default async function Referentiel({ params }: { params: Promise<{ onglet: string }> }) {
+export default async function Referentiel({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ onglet: string }>;
+  searchParams: Promise<{ sub?: string }>;
+}) {
   const { onglet } = await params;
   if (!estOnglet(onglet)) notFound();
-  const { user, csrf, nonce } = await contextePage();
+  const { user, csrf } = await contextePage();
   const def = ONGLETS[onglet];
   const action = `/referentiels/${onglet}`;
 
@@ -258,10 +266,11 @@ export default async function Referentiel({ params }: { params: Promise<{ onglet
   }));
 
   if (onglet === "parametres") {
+    const sub = sousOnglet((await searchParams).sub, user.isSuperAdmin);
     return (
       <>
         <Onglets onglets={onglets} />
-        <APorter titre="Paramètres" />
+        <VueParametres sub={sub} user={user} csrf={csrf} />
       </>
     );
   }
@@ -492,7 +501,7 @@ export default async function Referentiel({ params }: { params: Promise<{ onglet
           </form>
         </Modale>
       ) : null}
-      {onglet === "admins" ? <script src="/js/signature-dsi.js" nonce={nonce} /> : null}
+      {onglet === "admins" ? <ScriptsApres srcs={["/js/signature-dsi.js"]} /> : null}
 
       {onglet !== "admins" || user.isSuperAdmin ? (
         <FormulairesEntite

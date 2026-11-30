@@ -202,3 +202,63 @@ export async function testerConnexionLdap(cfg: ConfigLdap): Promise<[boolean, st
     await client.unbind().catch(() => {});
   }
 }
+
+export type Personne = {
+  first_name: string;
+  last_name: string;
+  display_name: string;
+  email: string;
+  title: string;
+  login: string;
+};
+
+/**
+ * Recherche de personnes dans l'annuaire via le COMPTE DE SERVICE (port de
+ * ldap_search_people). [] si l'AD est inactif ou sans compte de service : on n'expose
+ * jamais un bind anonyme depuis une page publique.
+ */
+export async function rechercherPersonnes(
+  cfg: ConfigLdap,
+  requete: string,
+  limite = 10,
+): Promise<Personne[]> {
+  const q = requete.trim();
+  if (!ldapActif(cfg) || q.length < 2) return [];
+  if (!cfg.ldap_bind_user || !cfg.ldap_bind_password || !cfg.ldap_base_dn) return [];
+  const client = new Client(construireServeur(cfg).options);
+  try {
+    await client.bind(cfg.ldap_bind_user, cfg.ldap_bind_password);
+  } catch {
+    await client.unbind().catch(() => {});
+    return [];
+  }
+  try {
+    const t = esc(q);
+    const r = await client.search(cfg.ldap_base_dn, {
+      filter: `(&(objectCategory=person)(objectClass=user)(|(givenName=*${t}*)(sn=*${t}*)(displayName=*${t}*)(cn=*${t}*)(sAMAccountName=*${t}*)(mail=*${t}*)))`,
+      attributes: ["givenName", "sn", "displayName", "cn", "mail", "title", "sAMAccountName"],
+      sizeLimit: Math.max(1, Math.min(50, limite)),
+    });
+    const personnes = (r.searchEntries as Record<string, unknown>[]).map((e) => {
+      const prenom = attr(e, "givenName");
+      const nom = attr(e, "sn");
+      return {
+        first_name: prenom,
+        last_name: nom,
+        display_name: attr(e, "displayName") || attr(e, "cn") || `${prenom} ${nom}`.trim(),
+        email: attr(e, "mail"),
+        title: attr(e, "title"),
+        login: attr(e, "sAMAccountName"),
+      };
+    });
+    personnes.sort((a, b) =>
+      a.display_name.localeCompare(b.display_name, "fr", { sensitivity: "base" }),
+    );
+    return personnes.slice(0, limite);
+  } catch (e) {
+    journal.info("ldap", "Recherche annuaire échouée", { erreur: e });
+    return [];
+  } finally {
+    await client.unbind().catch(() => {});
+  }
+}

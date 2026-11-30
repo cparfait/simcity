@@ -1,3 +1,4 @@
+import { ScriptsApres } from "@/components/scripts-apres";
 import { formatPhone } from "@/lib/format";
 import { dateHeure } from "@/lib/libelles";
 import { contenu, etat, idsEquipements } from "@/modules/bons/server";
@@ -40,7 +41,7 @@ function EtatBon({ b }: { b: Bon }) {
 
 /** Historique des bons (port de ?page=history) : un cycle par remise, avec sa restitution. */
 export default async function Bons() {
-  const { nonce } = await contextePage();
+  await contextePage();
   const [bons, lignesActuelles] = await Promise.all([
     chargerBons(),
     prisma.mobileLine.findMany({
@@ -278,7 +279,7 @@ export default async function Bons() {
           );
         })}
       </div>
-      <script src="/js/historique-bons.js" nonce={nonce} />
+      <ScriptsApres srcs={["/js/historique-bons.js"]} />
     </>
   );
 }

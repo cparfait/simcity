@@ -1,8 +1,9 @@
-import { headers } from "next/headers";
 import QRCode from "qrcode";
+import { ScriptsApres } from "@/components/scripts-apres";
 import { formatPhone } from "@/lib/format";
 import { couleurValide } from "@/lib/theming";
 import { type ContenuBon, contenu, instantane, libelleEtat, signable } from "@/modules/bons/server";
+import { fichierLogo } from "@/modules/parametres/server";
 import { getSetting } from "@/server/config-store";
 import { prisma } from "@/server/db";
 import { readFlashes } from "@/server/flash";
@@ -107,7 +108,17 @@ function TableEquipements({ items }: { items: ContenuBon | null }) {
   );
 }
 
-async function SectionBon({ bon, agt, couleur }: { bon: Bon; agt: Agent | null; couleur: string }) {
+async function SectionBon({
+  bon,
+  agt,
+  couleur,
+  logo,
+}: {
+  bon: Bon;
+  agt: Agent | null;
+  couleur: string;
+  logo: boolean;
+}) {
   const items = contenu(bon);
   const enAttente = signable(bon);
   const url = enAttente ? await lienSignature(bon.token ?? "") : "";
@@ -121,7 +132,7 @@ async function SectionBon({ bon, agt, couleur }: { bon: Bon; agt: Agent | null; 
   return (
     <>
       <div className="entete">
-        <div />
+        <div>{logo ? <img src="/logo-bons" className="logo-bon" alt="Logo" /> : null}</div>
         <div className="entete-texte">
           <h1>
             {bon.type === "remise" ? "BON DE REMISE DE MATÉRIEL" : "BON DE RESTITUTION DE MATÉRIEL"}
@@ -218,7 +229,6 @@ export default async function BonImprimable({
 }) {
   await requireUser();
   const sp = await searchParams;
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const [csrf, flashes, smtp, couleurSite] = await Promise.all([
     csrfToken(),
     readFlashes(),
@@ -226,6 +236,7 @@ export default async function BonImprimable({
     getSetting("ui_primary_color", ""),
   ]);
   const couleur = couleurValide(couleurSite) || "#4f46e5";
+  const logo = Boolean(await fichierLogo());
 
   // Résolution des bons à afficher — lecture seule, aucun effet de bord.
   let remise: Bon | null = null;
@@ -265,8 +276,8 @@ export default async function BonImprimable({
   const pied = (
     <>
       <link href="/css/bon.css" rel="stylesheet" />
-      <script src="/js/bon.js" nonce={nonce} />
-      {flashes.length ? <script src="/js/flash-clear.js" nonce={nonce} /> : null}
+      <ScriptsApres srcs={["/js/bon.js"]} />
+      {flashes.length ? <ScriptsApres srcs={["/js/flash-clear.js"]} /> : null}
     </>
   );
 
@@ -421,9 +432,11 @@ export default async function BonImprimable({
           </button>
         </div>
       </div>
-      {remise ? <SectionBon bon={remise} agt={agt} couleur={couleur} /> : null}
+      {remise ? <SectionBon bon={remise} agt={agt} couleur={couleur} logo={logo} /> : null}
       {remise && restitution ? <hr className="separateur" /> : null}
-      {restitution ? <SectionBon bon={restitution} agt={agt} couleur={couleur} /> : null}
+      {restitution ? (
+        <SectionBon bon={restitution} agt={agt} couleur={couleur} logo={logo} />
+      ) : null}
       {pied}
     </div>
   );
