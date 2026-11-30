@@ -195,7 +195,7 @@ reprise de données : l'application est vide) :
 
 ## 6. Pages publiques (sans session, par jeton)
 
-- [ ] **Signature mobile** `?page=sign&token=` (l. 130-452) : affichage du bon, canevas de
+- [~] **Signature mobile** `?page=sign&token=` (l. 130-452) : affichage du bon, canevas de
   signature tactile, envoi PNG base64, effets de la signature (remise : matériels → Deployed,
   lignes → Active ; restitution : matériels et lignes → Stock, déliaison), bon expiré / annulé /
   déjà signé, restitution bloquée tant que la remise n'est pas signée, `localStorage`
@@ -219,7 +219,7 @@ reprise de données : l'application est vide) :
   `openEditModal`), recherche dans les tableaux (`tableSearch`, `toggleAdvSearch`)
 - [~] Ajout rapide depuis un formulaire (`/api/ajout-rapide`, `public/js/simcity.js` ; ex-`ajax_quickadd`, `quickAddOpen`, `quickAddSave`,
   `qaBindLookup`) : service, modèle, forfait, opérateur, compte de facturation, agent
-- [ ] Fiche agent en modale (`ajax_agent_details`, l. 3070-3394) : lignes, matériels, bons
+- [~] Fiche agent en modale (`ajax_agent_details`, l. 3070-3394) : lignes, matériels, bons
   (paires remise / restitution), pièces jointes, historique
 
 ### Tableau de bord (`dashboard`, l. 4969-5306)
@@ -246,7 +246,7 @@ reprise de données : l'application est vide) :
   `src/modules/parc/materiels.ts` ; reste le lien vers la fiche agent,
   l. 4773-4819) : IMEI 1 et 2, n° de série, n° d'inventaire, modèle, statut, agent, service,
   date d'achat, MDM ; archivage (perdu, volé, cassé, obsolète) avec ligne associée
-- [ ] Attribution rapide agent ↔ matériel / ligne (`quick_assign`, l. 4718, réponse AJAX)
+- [~] Attribution rapide agent ↔ matériel / ligne (`quick_assign`, l. 4718, réponse AJAX)
 
 ### Parc par marque et modèle (`brands`, l. 5935-6004)
 
@@ -290,11 +290,11 @@ reprise de données : l'application est vide) :
   d'administration
 
 ### Bons de remise / restitution (`history`, l. 10107-10338, et entité `bon`, l. 3657-3826)
-- [ ] Historique : paires remise / restitution, états, recherche, filtre par état
-- [ ] Actions : générer une remise (instantané des équipements `bonSnapshotItems`), générer une
+- [~] Historique : paires remise / restitution, états, recherche, filtre par état
+- [~] Actions : générer une remise (instantané des équipements `bonSnapshotItems`), générer une
   restitution, annuler les bons en attente (`cancelPendingBons`), envoyer le lien par e-mail,
   supprimer une signature, copier le lien (`copySignLink`), clôture de cycle (`bonCycleClosed`)
-- [ ] Bon imprimable `?page=pdf_bon` (l. 2044-2367) : HTML + `window.print()`, logo, QR code
+- [~] Bon imprimable `?page=pdf_bon` (l. 2044-2367) : HTML + `window.print()`, logo, QR code
   du lien de signature, signatures agent et DSI — **pas** de PDF serveur, Puppeteer inutile
 
 ### Demandes de téléphone (`requests`, l. 10341-10754, et entité `request`, l. 3827-3934)
@@ -332,12 +332,12 @@ reprise de données : l'application est vide) :
   IPv6 / CIDR, débit par adresse, refus après 20 échecs en 15 min, HTTPS exigé, liste blanche
   des colonnes (jamais PIN/PUK, RIO, EID, code eSIM, e-mails, notes, signatures, jetons)
   → `src/app/api/chatia/…` (nouvelle adresse, chatIA à reconfigurer)
-- [ ] Envoi d'e-mails : client SMTP écrit à la main (`smtpSendMail`, l. 1971-2032) → Nodemailer ;
+- [~] Envoi d'e-mails : client SMTP écrit à la main (`smtpSendMail`, l. 1971-2032) → Nodemailer ;
   gabarit `requestMailShell`, `requestMailButton` (tables compatibles Outlook), `mailRender`,
   `mailDemoVars`, `mailTplEnabled`
 - [ ] Circuit de validation : `requestDefaultSteps` (chef de service, DSI, DGA, DGS),
   `requestSendStepEmail`, `requestAdvance`, `requestMatchAgent`, `requestOpenByEmail`
-- [ ] Bons : `bonNumero`, `bonSnapshotItems`, `bonItemIds`, `bonCycleClosed`, `createBon`
+- [~] Bons : `bonNumero`, `bonSnapshotItems`, `bonItemIds`, `bonCycleClosed`, `createBon`
   (numéro unique, nouvel essai sur doublon)
 
 ## 9. Écarts prévisibles (à confirmer)
@@ -356,6 +356,14 @@ Constatés pendant le portage (corrections volontaires d'anomalies de l'applicat
   boutons qu'il ne peut pas utiliser (ajout, modification des autres comptes).
 - Recherche d'agent : « Prénom Nom » et « Nom Prénom » trouvés mot par mot, sans tenir compte
   de la casse.
+
+- Bons et fiche agent : la page de signature est `/signer/<jeton>` (au lieu de
+  `index.php?page=sign&token=`), le bon imprimable `/bon?bon_id=` ; le QR code est un SVG produit
+  côté serveur ; la fiche agent est une page `/utilisateurs/<id>` au lieu d'une modale chargée en
+  AJAX ; l'attribution rapide recharge la fiche au lieu de répondre en JSON. Les liens envoyés
+  s'appuient sur `site_url` puis `APP_URL`, jamais sur l'en-tête Host.
+- Pièces jointes : le type réel est lu dans les premiers octets ; `.html`, `.svg` et `.js` sont
+  refusés en plus des extensions de script de l'application PHP.
 
 Prévus :
 
@@ -398,15 +406,14 @@ connexion dans le navigateur, routes cron (401 / 404 / 405 / 200 / 409), dump re
    recherche avancée, ajout rapide, garde-fous des comptes admin). Restent : la fiche agent
    (modale, avec l'attribution rapide `quick_assign`), à porter avec les bons dont elle dépend,
    et la recherche dans l'annuaire AD des formulaires agent et service.
-5. **En cours — Bons et signature publique.** Code PHP relu (createBon, bonSnapshotItems,
-   bonCycleClosed, generate_remise / generate_restitution / cancel_pending / send_mail, page
-   `sign`, `pdf_bon`, `history`, fiche agent, `quick_assign`, pièces jointes). Structure retenue :
-   `src/modules/bons/server.ts` (numéros, instantané, couverture, cycle, signature en
-   transaction), page publique `/signer/<jeton>`, bon imprimable `/bon?bon_id=` ou `?agent_id=`
-   (QR code SVG généré côté serveur, dépendance `qrcode` installée), historique `/bons`, fiche
-   agent en page `/utilisateurs/<id>` (au lieu d'une modale AJAX) avec attribution rapide et
-   pièces jointes, envoi du lien par Nodemailer (`src/server/mailer.ts`) et gabarits d'e-mails
-   (`src/server/courriels.ts`, réutilisés par les demandes). Ensuite : demandes et circuit de validation (la tâche `relances` prend
+5. ~~Bons et signature publique~~ : portés le 30/11/2026 et vérifiés dans le navigateur
+   (remise, QR code, signature publique, mise en service, couverture par un bon signé,
+   restitution partielle et sa signature, historique des cycles, fiche agent, attribution
+   rapide, pièces jointes). `src/modules/bons/server.ts`, `/signer/<jeton>`, `/bon`, `/bons`,
+   `/utilisateurs/<id>`, `src/server/mailer.ts`, `src/server/courriels.ts`. Non vérifié : l'envoi
+   réel d'un e-mail (pas de serveur SMTP ici). Restent pour l'écran Paramètres : le logo des bons
+   (upload) et la personnalisation des e-mails.
+6. Demandes de téléphone et circuit de validation (la tâche `relances` prend alors son vrai contenu) (la tâche `relances` prend
    alors son vrai contenu).
 6. Facturation, imports CSV / SFR, sauvegardes (écran Maintenance, restauration), API chatIA,
    statistiques.

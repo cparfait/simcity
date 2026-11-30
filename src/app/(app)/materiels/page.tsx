@@ -471,7 +471,13 @@ export default async function Materiels({
                     </td>
                     <td>
                       {d.agent_id ? (
-                        <strong>{`${d.first_name} ${d.last_name}`.trim()}</strong>
+                        <a
+                          href={`/utilisateurs/${d.agent_id}`}
+                          className="cell-link lien-agent"
+                          title="Ouvrir la fiche utilisateur"
+                        >
+                          <strong>{`${d.first_name} ${d.last_name}`.trim()}</strong>
+                        </a>
                       ) : (
                         <strong className="muted">Non affecté</strong>
                       )}

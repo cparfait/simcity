@@ -32,6 +32,12 @@
     else if (a === 'modal-close') fermer(el.getAttribute('data-modal'));
     else if (a === 'edit') modifier(JSON.parse(el.getAttribute('data-ligne') || '{}'), el.getAttribute('data-ent'));
     else if (a === 'ajout-rapide') ajoutRapide(el.getAttribute('data-entite'), el.getAttribute('data-cible'));
+    else if (a === 'afficher-plus') {
+      // Entrées anciennes masquées (journal, cycles de bons) : tout afficher.
+      var bloc = document.getElementById(el.getAttribute('data-cible'));
+      if (bloc) bloc.querySelectorAll('.plus').forEach(function (x) { x.style.display = ''; });
+      el.remove();
+    }
     else if (a === 'bascule') {
       // Panneau replié / déplié (ex. recherche avancée des matériels).
       var cible = document.getElementById(el.getAttribute('data-cible'));

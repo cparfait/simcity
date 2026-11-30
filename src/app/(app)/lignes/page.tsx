@@ -439,7 +439,17 @@ export default async function Lignes({
                       </span>
                     </td>
                     <td>
-                      <strong className={l.agent_id ? "lien-agent" : undefined}>{nomAgent}</strong>
+                      {l.agent_id ? (
+                        <a
+                          href={`/utilisateurs/${l.agent_id}`}
+                          className="lien-agent"
+                          title="👁️ Voir la fiche de cet utilisateur"
+                        >
+                          <strong>{nomAgent}</strong>
+                        </a>
+                      ) : (
+                        <strong>{nomAgent}</strong>
+                      )}
                       <br />
                       <span className="muted">
                         <i className="bi bi-building" /> {serviceName || "Aucun service"}
@@ -504,6 +514,17 @@ export default async function Lignes({
                           >
                             <i className="bi bi-bar-chart-line" />
                           </a>
+                          {l.agent_id ? (
+                            <a
+                              href={`/bon?agent_id=${l.agent_id}`}
+                              target="_blank"
+                              rel="noopener"
+                              className="btn-icon"
+                              title="Voir / générer le bon de remise"
+                            >
+                              <i className="bi bi-printer" />
+                            </a>
+                          ) : null}
                           <button
                             type="button"
                             className="btn-icon txt-warning"

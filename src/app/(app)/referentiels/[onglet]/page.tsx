@@ -479,7 +479,7 @@ export default async function Referentiel({ params }: { params: Promise<{ onglet
               Dessiner la signature
             </label>
             <div className="cadre-signature">
-              <canvas id="dsiSigCanvas" height={140} />
+              <canvas id="dsiSigCanvas" height={140} suppressHydrationWarning />
             </div>
             <div className="modal-footer">
               <button type="button" className="btn-secondary" data-action="signature-effacer">

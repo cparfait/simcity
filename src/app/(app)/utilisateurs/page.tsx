@@ -122,6 +122,13 @@ export default async function Utilisateurs({
                   </td>
                 ))}
                 <td className="actions">
+                  <a
+                    href={`/utilisateurs/${a.id}`}
+                    className="btn-icon txt-primary"
+                    title="Voir la Fiche Utilisateur"
+                  >
+                    <i className="bi bi-eye" />
+                  </a>
                   {!a.archived ? (
                     <>
                       <BoutonModifier ent="agent" ligne={a} />

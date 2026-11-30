@@ -239,3 +239,65 @@ code.ref{font-family:var(--font-mono);font-size:.78rem;color:var(--text2);}
 .ligne-boutons a{text-decoration:none;} .ligne-boutons .muted{font-size:.85rem;}
 .badge-inventaire{font-size:.68rem;}
 .case-mdm input{accent-color:var(--success);}
+/* Historique des bons */
+.puces-historique{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;}
+.hist-chip{border:0;cursor:pointer;font-family:inherit;}
+.vide-historique{padding:2rem;text-align:center;color:var(--text3);}
+.history-pair-card{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--border);border-radius:var(--radius);margin-bottom:1rem;overflow:hidden;}
+.cycle-entete{padding:.75rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;background:var(--card2);}
+.cycle-agent{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;}
+.cycle-agent a{color:var(--text);text-decoration:none;font-size:.95rem;}
+.cycle-agent .badge{font-size:.7rem;}
+.cycle-tel{font-family:var(--font-mono);font-size:.85rem;color:var(--primary);font-weight:600;}
+.cycle-bons{display:grid;grid-template-columns:1fr 1fr;}
+.cycle-bon{padding:1rem 1.25rem;}
+.cycle-bon:first-child{border-right:1px solid var(--border);}
+.cycle-remise{background:rgba(5,150,105,.06);} .cycle-restitution{background:rgba(217,119,6,.06);} .cycle-absent{background:var(--bg3);}
+.cycle-bon-titre{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem;gap:.5rem;flex-wrap:wrap;}
+.cycle-bon-nom{font-weight:700;font-size:.9rem;} .cycle-remise .cycle-bon-nom,.cycle-remise .cycle-signe{color:#059669;} .cycle-restitution .cycle-bon-nom,.cycle-restitution .cycle-signe{color:#d97706;}
+.cycle-bon-etat{display:flex;align-items:center;gap:.4rem;} .cycle-bon-etat a{text-decoration:none;font-size:.85rem;}
+.cycle-signe{margin-top:.3rem;} .cycle-vide{font-size:.82rem;font-style:italic;}
+.pastille{font-size:.72rem;font-weight:700;padding:.15rem .5rem;border-radius:999px;white-space:nowrap;}
+.etat-signe{background:rgba(5,150,105,.12);color:var(--success);} .etat-annule{background:rgba(148,163,184,.1);color:#94a3b8;}
+.etat-expire{background:rgba(217,119,6,.12);color:var(--warning);} .etat-attente{background:rgba(37,99,235,.12);color:var(--info);}
+/* Fiche agent */
+.fiche-titre{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap;}
+.fiche-titre h2{margin:0;font-size:1.2rem;color:var(--text-strong);}
+.fiche-titre a{text-decoration:none;font-size:.85rem;}
+.fiche-bons{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem;}
+.fiche-bons-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
+.fiche-bons-actions a{text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
+.fiche-bons-etat{display:flex;flex-direction:column;gap:4px;font-size:.8rem;}
+.repli{margin-bottom:1.25rem;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.6rem .9rem;}
+.repli summary{cursor:pointer;font-size:.85rem;color:var(--text2);font-weight:600;}
+.repli-restitution{background:rgba(245,158,11,.05);border-color:rgba(245,158,11,.25);} .repli-restitution summary{color:var(--warning);}
+.repli-aide{margin:.6rem 0;font-size:.78rem;}
+.repli form{padding:0;margin:0;} .repli .btn-secondary{margin-top:.4rem;font-size:.82rem;}
+.case-equipement{display:flex!important;align-items:center;gap:.5rem;margin-bottom:.35rem;font-size:.85rem;cursor:pointer;text-transform:none!important;letter-spacing:normal!important;font-weight:400!important;color:var(--text)!important;}
+.case-equipement input{width:15px;height:15px;cursor:pointer;flex-shrink:0;}
+.case-primary input{accent-color:var(--primary);} .case-warning input{accent-color:var(--warning);}
+.fiche-colonnes{display:flex;gap:2rem;flex-wrap:wrap;}
+.fiche-colonne{flex:1;min-width:300px;}
+.fiche-colonne-droite{border-left:1px solid var(--border);padding-left:2rem;}
+.fiche-colonne h4{color:var(--text);margin:0 0 10px;}
+.titre-bloc{color:var(--primary)!important;margin:1.5rem 0 10px!important;border-bottom:1px solid var(--border);padding-bottom:5px;}
+.bloc-equipement{background:var(--card2);border:1px solid var(--border);padding:10px;border-radius:8px;margin-bottom:10px;}
+.bloc-byod{background:rgba(56,189,248,.07);border-color:rgba(56,189,248,.25);}
+.numero-fiche{font-size:1.1rem;}
+.code-coupe{word-break:break-all;}
+.attribution{display:flex;gap:.5rem;align-items:center;margin-bottom:1rem;padding:0;}
+.attribution select{flex:1;min-width:0;font-size:.85rem;}
+.attribution .btn-primary{padding:.45rem .8rem;font-size:.82rem;white-space:nowrap;}
+.champ-fichier{flex:1;padding:5px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:4px;}
+.liste-pieces{padding-left:1.5rem;margin-bottom:2rem;color:var(--text);} .liste-pieces li{margin-bottom:5px;} .liste-pieces a{color:var(--info);text-decoration:none;}
+.marge-bas{margin-bottom:1rem;}
+.fiche-historique-bons{margin-top:1.5rem;}
+.cycle-agent-bloc{border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:.75rem;}
+.couleur-0{background:rgba(16,185,129,.06);} .couleur-1{background:rgba(99,102,241,.05);} .couleur-2{background:rgba(245,158,11,.05);} .couleur-3{background:rgba(236,72,153,.05);}
+.ligne-bon{display:flex;align-items:baseline;gap:.75rem;margin-bottom:.35rem;flex-wrap:wrap;}
+.ligne-bon a{text-decoration:none;font-size:.85rem;}
+.ligne-bon .btn-icon{padding:0 .2rem;font-size:.85rem;}
+.nom-bon{font-weight:700;font-size:.9rem;}
+.ligne-bon-droite{margin-left:auto;}
+.decale{margin-left:1.5rem;}
+.lien-agent{text-decoration:none;border-bottom:1px dashed var(--border2);}
