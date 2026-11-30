@@ -359,8 +359,11 @@ Constatés pendant le portage (corrections volontaires d'anomalies de l'applicat
 
 - Bons et fiche agent : la page de signature est `/signer/<jeton>` (au lieu de
   `index.php?page=sign&token=`), le bon imprimable `/bon?bon_id=` ; le QR code est un SVG produit
-  côté serveur ; la fiche agent est une page `/utilisateurs/<id>` au lieu d'une modale chargée en
-  AJAX ; l'attribution rapide recharge la fiche au lieu de répondre en JSON. Les liens envoyés
+  côté serveur ; la fiche agent s'ouvre, comme en PHP, dans une fenêtre par-dessus la liste : la
+  fenêtre contient un cadre (`/fiche/<id>`, la fiche sans la coque) où les formulaires reviennent,
+  au lieu d'un fragment HTML chargé en AJAX ; la même fiche existe en page (`/utilisateurs/<id>`)
+  pour un lien direct. CSP `frame-ancestors 'self'` et `X-Frame-Options: SAMEORIGIN` en
+  conséquence. Les liens envoyés
   s'appuient sur `site_url` puis `APP_URL`, jamais sur l'en-tête Host.
 - Pièces jointes : le type réel est lu dans les premiers octets ; `.html`, `.svg` et `.js` sont
   refusés en plus des extensions de script de l'application PHP.

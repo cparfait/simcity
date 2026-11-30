@@ -48,6 +48,29 @@
       }
     }
   });
+  // ── Fiche Utilisateur en fenêtre (viewAgent) ──────────────
+  // Un lien data-action="voir-agent" ouvre la fiche dans la fenêtre ; ctrl / clic du
+  // milieu gardent le comportement normal du lien (page entière).
+  document.addEventListener('click', function (ev) {
+    var lien = ev.target.closest('a[data-action="voir-agent"]');
+    if (!lien || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0) return;
+    var cadre = document.getElementById('agent-view-frame');
+    if (!cadre) return;
+    ev.preventDefault();
+    var id = lien.getAttribute('data-id');
+    document.getElementById('agent-view-title').textContent = '👤 ' + (lien.getAttribute('data-nom') || 'Fiche Utilisateur');
+    document.getElementById('agent-view-page').href = '/utilisateurs/' + id;
+    cadre.src = '/fiche/' + id;
+    ouvrir('modal-view-agent');
+  }, true);
+  // Retour sur l'onglet (bon généré ou signé ailleurs) : la fiche ouverte est rafraîchie.
+  window.addEventListener('focus', function () {
+    var m = document.getElementById('modal-view-agent');
+    var cadre = document.getElementById('agent-view-frame');
+    if (m && m.classList.contains('open') && cadre && cadre.contentWindow) {
+      try { cadre.contentWindow.location.reload(); } catch (e) {}
+    }
+  });
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape') return;
     document.querySelectorAll('.modal-overlay.open').forEach(function (m) { fermer(m.id); });

@@ -441,6 +441,9 @@ export default async function Lignes({
                     <td>
                       {l.agent_id ? (
                         <a
+                          data-action="voir-agent"
+                          data-id={l.agent_id}
+                          data-nom={nomAgent}
                           href={`/utilisateurs/${l.agent_id}`}
                           className="lien-agent"
                           title="👁️ Voir la fiche de cet utilisateur"

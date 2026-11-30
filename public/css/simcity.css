@@ -301,3 +301,9 @@ code.ref{font-family:var(--font-mono);font-size:.78rem;color:var(--text2);}
 .ligne-bon-droite{margin-left:auto;}
 .decale{margin-left:1.5rem;}
 .lien-agent{text-decoration:none;border-bottom:1px dashed var(--border2);}
+/* Fiche Utilisateur en fenêtre */
+.modal-fiche{max-width:900px;width:100%;}
+.modal-fiche-actions{display:flex;align-items:center;gap:.25rem;} .modal-fiche-actions a{text-decoration:none;}
+.cadre-fenetre{display:block;width:100%;height:70vh;border:0;background:var(--card);}
+.cadre-fiche{padding:1.5rem;background:var(--card);min-height:100vh;}
+.flashes-cadre{padding:0 0 .5rem;}

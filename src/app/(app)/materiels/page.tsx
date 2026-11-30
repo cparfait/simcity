@@ -472,6 +472,9 @@ export default async function Materiels({
                     <td>
                       {d.agent_id ? (
                         <a
+                          data-action="voir-agent"
+                          data-id={d.agent_id ?? ""}
+                          data-nom={`${d.first_name} ${d.last_name}`.trim()}
                           href={`/utilisateurs/${d.agent_id}`}
                           className="cell-link lien-agent"
                           title="Ouvrir la fiche utilisateur"

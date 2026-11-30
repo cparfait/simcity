@@ -12,16 +12,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     req,
     async (form) => {
       const act = String(form.get("_action") ?? "");
+      // Depuis la fenêtre des listes : retour dans le cadre, la fenêtre reste ouverte.
+      const retour = form.get("_cadre") ? `/fiche/${id}` : fiche;
       if (act === "attachment") {
         const fichier = form.get("file");
         const r =
           fichier instanceof File
             ? await ajouterPiece(id, fichier)
             : { message: "Aucun fichier reçu.", categorie: "danger" as const };
-        return redirigerAvecMessage(fiche, r.message, r.categorie);
+        return redirigerAvecMessage(retour, r.message, r.categorie);
       }
       const r = await attribuer(id, form, user);
-      return redirigerAvecMessage(fiche, r.message, r.categorie);
+      return redirigerAvecMessage(retour, r.message, r.categorie);
     },
     fiche,
   );

@@ -1,10 +1,10 @@
 /**
  * Construction de la Content-Security-Policy, à nonce par réponse.
  *
- * Même politique que l'application Flask (default-src 'self', frame-ancestors
- * 'none', base-uri, form-action), à ceci près que les scripts inline portent un
- * nonce au lieu de `'unsafe-inline'`. `img-src data:` reste nécessaire au QR
- * code 2FA et aux aperçus ; `style-src 'unsafe-inline'` aux styles par attribut.
+ * Même politique que sentinelle-next (default-src 'self', base-uri, form-action) ; les
+ * scripts inline portent un nonce au lieu de `'unsafe-inline'`. frame-ancestors 'self' :
+ * la fiche agent s'affiche dans un cadre de l'application. `img-src data:` sert aux
+ * signatures ; `style-src 'unsafe-inline'` aux styles par attribut.
  */
 
 const NONCE_BYTES = 16;
@@ -24,7 +24,7 @@ export function buildCsp(nonce: string, dev = false): string {
     "img-src 'self' data: blob:",
     "font-src 'self'",
     "connect-src 'self'",
-    "frame-ancestors 'none'",
+    "frame-ancestors 'self'",
     "frame-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

@@ -37,6 +37,10 @@ export async function POST(req: Request) {
       } else {
         r = { vers: "/bons", message: "Action inconnue.", categorie: "danger" };
       }
+      // Action lancée depuis la fiche affichée dans la fenêtre : on y revient.
+      if (form.get("_cadre") && r.vers.startsWith("/utilisateurs/")) {
+        r = { ...r, vers: r.vers.replace("/utilisateurs/", "/fiche/") };
+      }
       return r.message
         ? redirigerAvecMessage(r.vers, r.message, r.categorie ?? "success")
         : redirection(r.vers);

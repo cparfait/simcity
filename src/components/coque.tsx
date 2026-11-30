@@ -142,6 +142,35 @@ export function Coque({
         <div className="content">{children}</div>
       </main>
 
+      {/* Fiche Utilisateur : la fiche (/fiche/<id>) dans un cadre, ouverte depuis les listes */}
+      <div className="modal-overlay" id="modal-view-agent">
+        <div className="modal modal-lg modal-fiche">
+          <div className="modal-header">
+            <h3 id="agent-view-title">
+              <i className="bi bi-person-vcard" /> Fiche Utilisateur
+            </h3>
+            <span className="modal-fiche-actions">
+              <a
+                id="agent-view-page"
+                href="/utilisateurs"
+                title="Ouvrir en page entière"
+                className="btn-icon"
+              >
+                <i className="bi bi-box-arrow-up-right" />
+              </a>
+              <button
+                type="button"
+                className="modal-close"
+                data-action="modal-close"
+                data-modal="modal-view-agent"
+              >
+                <i className="bi bi-x-lg" />
+              </button>
+            </span>
+          </div>
+          <iframe id="agent-view-frame" title="Fiche Utilisateur" className="cadre-fenetre" />
+        </div>
+      </div>
       {/* Ajout rapide (+) : mini-formulaire générique, champs injectés par simcity.js */}
       <div className="modal-overlay" id="modal-quickadd">
         <div className="modal modal-etroite">

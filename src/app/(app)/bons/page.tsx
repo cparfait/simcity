@@ -179,7 +179,13 @@ export default async function Bons() {
             >
               <div className="cycle-entete">
                 <div className="cycle-agent">
-                  <a href={`/utilisateurs/${ref.agentId}`} title="Voir la fiche">
+                  <a
+                    data-action="voir-agent"
+                    data-id={ref.agentId}
+                    data-nom={nom}
+                    href={`/utilisateurs/${ref.agentId}`}
+                    title="Voir la fiche"
+                  >
                     <strong>👤 {nom}</strong>
                   </a>
                   <span className="muted petit">

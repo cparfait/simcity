@@ -123,6 +123,9 @@ export default async function Utilisateurs({
                 ))}
                 <td className="actions">
                   <a
+                    data-action="voir-agent"
+                    data-id={a.id}
+                    data-nom={`${a.first_name} ${a.last_name}`.trim()}
                     href={`/utilisateurs/${a.id}`}
                     className="btn-icon txt-primary"
                     title="Voir la Fiche Utilisateur"
