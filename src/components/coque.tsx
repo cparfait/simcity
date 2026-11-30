@@ -1,3 +1,4 @@
+import { ConfigAjoutRapide, type Option } from "@/components/ui";
 import { entreeActive, MENU } from "@/lib/navigation";
 import type { Flash, FlashCategory } from "@/server/flash";
 import type { CurrentUser } from "@/server/guards";
@@ -9,6 +10,10 @@ type Props = {
   nonce: string | undefined;
   demandesEnCours: number;
   operateurs: { name: string | null; website: string | null }[];
+  csrf: string;
+  /** Listes des sélecteurs des modales « + ». */
+  qaServices: Option[];
+  qaOperateurs: Option[];
   children: React.ReactNode;
 };
 
@@ -27,11 +32,14 @@ export function Coque({
   nonce,
   demandesEnCours,
   operateurs,
+  csrf,
+  qaServices,
+  qaOperateurs,
   children,
 }: Props) {
   const active = entreeActive(pathname);
   return (
-    <div className="app">
+    <div className="app" data-csrf={csrf}>
       <div className="sidebar-overlay" id="sidebar-overlay" data-action="menu-fermer" />
       <aside className="sidebar" id="sidebar">
         <div className="sidebar-logo">
@@ -133,7 +141,45 @@ export function Coque({
         ) : null}
         <div className="content">{children}</div>
       </main>
+
+      {/* Ajout rapide (+) : mini-formulaire générique, champs injectés par simcity.js */}
+      <div className="modal-overlay" id="modal-quickadd">
+        <div className="modal modal-etroite">
+          <div className="modal-header">
+            <h3>
+              <i className="bi bi-plus-lg" /> <span id="qa-title-text">Ajout rapide</span>
+            </h3>
+            <button
+              type="button"
+              className="modal-close"
+              data-action="modal-close"
+              data-modal="modal-quickadd"
+            >
+              <i className="bi bi-x-lg" />
+            </button>
+          </div>
+          <div className="modal-corps">
+            <div id="qa-fields" className="form-grid form-grid-1" />
+            <div id="qa-error" className="qa-erreur" />
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="btn-secondary"
+                data-action="modal-close"
+                data-modal="modal-quickadd"
+              >
+                Annuler
+              </button>
+              <button type="button" className="btn-primary" id="qa-save">
+                Enregistrer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ConfigAjoutRapide services={qaServices} operateurs={qaOperateurs} />
       <script src="/js/coque.js" nonce={nonce} />
+      <script src="/js/simcity.js" nonce={nonce} />
     </div>
   );
 }
