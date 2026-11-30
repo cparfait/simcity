@@ -227,6 +227,7 @@
         }
       });
       fermer('modal-quickadd');
+      document.dispatchEvent(new CustomEvent('simcity:ajout-rapide', { detail: { entite: qaEntite, cible: qaCible, id: res.id, label: res.label } }));
     }).catch(function () { bouton.disabled = false; erreurQa('Erreur réseau, réessayez.'); });
   }
   document.addEventListener('click', function (ev) {
