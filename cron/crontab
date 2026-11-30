@@ -1,0 +1,11 @@
+# Tâches planifiées de SimCity — UNE ligne par tâche, à son heure (Europe/Paris).
+# $CRON_SECRET vient de l'environnement du conteneur (docker-compose) ; busybox crond
+# exécute chaque ligne via /bin/sh, qui développe la variable. La sortie est renvoyée
+# vers le processus 1, donc visible dans `docker compose logs cron` ; `curl -f` fait
+# échouer la ligne sur une réponse en erreur (500 = échec, 409 = déjà en cours).
+
+# Sauvegarde : pg_dump + archive des fichiers téléversés, rotation (BACKUP_RETENTION)
+0 2 * * *     /usr/local/bin/run-task sauvegarde >/proc/1/fd/1 2>&1
+
+# Relance des valideurs muets depuis request_reminder_days jours (jours ouvrés)
+0 8 * * 1-5   /usr/local/bin/run-task relances >/proc/1/fd/1 2>&1

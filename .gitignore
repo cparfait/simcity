@@ -1,0 +1,32 @@
+# dépendances
+node_modules
+.pnpm-store
+
+# build Next.js
+.next
+out
+next-env.d.ts
+
+# cache TypeScript
+*.tsbuildinfo
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# logs / divers
+npm-debug.log*
+*.log
+.DS_Store
+coverage
+
+# Prisma (le client généré ne se commit pas)
+src/generated
+
+# Données d'exploitation : sauvegardes et fichiers téléversés (volumes Docker)
+/backups/
+/uploads/
+
+# config locale Claude Code
+.claude/settings.local.json

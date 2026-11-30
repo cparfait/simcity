@@ -1,0 +1,7 @@
+#!/bin/sh
+# Lance une tâche planifiée de SimCity maintenant : run-task <sauvegarde|relances>
+set -eu
+tache="${1:?usage : run-task <tâche>}"
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] $tache"
+curl -fsS -X POST -H "x-cron-secret: ${CRON_SECRET}" "http://app:3000/api/cron/${tache}"
+echo

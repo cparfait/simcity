@@ -1,0 +1,20 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+npm-debug.log*
+Dockerfile
+.dockerignore
+docker-compose*.yml
+**/*.test.ts
+coverage
+.vscode
+.idea
+# Données de production montées en volumes : jamais dans le contexte de build
+# (une couche d'image ne s'efface pas en supprimant le fichier).
+backups
+uploads
+*.tsbuildinfo
