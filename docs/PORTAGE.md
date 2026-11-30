@@ -398,7 +398,15 @@ connexion dans le navigateur, routes cron (401 / 404 / 405 / 200 / 409), dump re
    recherche avancée, ajout rapide, garde-fous des comptes admin). Restent : la fiche agent
    (modale, avec l'attribution rapide `quick_assign`), à porter avec les bons dont elle dépend,
    et la recherche dans l'annuaire AD des formulaires agent et service.
-5. Bons et signature publique, puis demandes et circuit de validation (la tâche `relances` prend
+5. **En cours — Bons et signature publique.** Code PHP relu (createBon, bonSnapshotItems,
+   bonCycleClosed, generate_remise / generate_restitution / cancel_pending / send_mail, page
+   `sign`, `pdf_bon`, `history`, fiche agent, `quick_assign`, pièces jointes). Structure retenue :
+   `src/modules/bons/server.ts` (numéros, instantané, couverture, cycle, signature en
+   transaction), page publique `/signer/<jeton>`, bon imprimable `/bon?bon_id=` ou `?agent_id=`
+   (QR code SVG généré côté serveur, dépendance `qrcode` installée), historique `/bons`, fiche
+   agent en page `/utilisateurs/<id>` (au lieu d'une modale AJAX) avec attribution rapide et
+   pièces jointes, envoi du lien par Nodemailer (`src/server/mailer.ts`) et gabarits d'e-mails
+   (`src/server/courriels.ts`, réutilisés par les demandes). Ensuite : demandes et circuit de validation (la tâche `relances` prend
    alors son vrai contenu).
 6. Facturation, imports CSV / SFR, sauvegardes (écran Maintenance, restauration), API chatIA,
    statistiques.
