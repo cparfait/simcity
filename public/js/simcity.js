@@ -32,6 +32,15 @@
     else if (a === 'modal-close') fermer(el.getAttribute('data-modal'));
     else if (a === 'edit') modifier(JSON.parse(el.getAttribute('data-ligne') || '{}'), el.getAttribute('data-ent'));
     else if (a === 'ajout-rapide') ajoutRapide(el.getAttribute('data-entite'), el.getAttribute('data-cible'));
+    else if (a === 'bascule') {
+      // Panneau replié / déplié (ex. recherche avancée des matériels).
+      var cible = document.getElementById(el.getAttribute('data-cible'));
+      if (cible) {
+        cible.classList.toggle('masque');
+        var champ = cible.classList.contains('masque') ? null : cible.querySelector('input[type="text"]');
+        if (champ) champ.focus();
+      }
+    }
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape') return;

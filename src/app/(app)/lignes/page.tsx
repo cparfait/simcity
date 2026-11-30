@@ -202,7 +202,7 @@ function FormulaireLigne({
             </label>
             <input type="text" name="rio" id={id("rio")} maxLength={20} />
           </div>
-          <div className="form-group masque" id={id("esim-fields")}>
+          <div className="form-group" style={{ display: "none" }} id={id("esim-fields")}>
             <label htmlFor={id("eid")}>
               EID{" "}
               <span className="label-normal">
@@ -211,7 +211,7 @@ function FormulaireLigne({
             </label>
             <input type="text" name="eid" id={id("eid")} placeholder="89049032..." />
           </div>
-          <div className="form-group form-full masque" id={id("esim-code")}>
+          <div className="form-group form-full" style={{ display: "none" }} id={id("esim-code")}>
             <label htmlFor={id("activation_code")}>
               Code d'activation opérateur{" "}
               <span className="label-normal">(QR code ou code alphanumérique)</span>
@@ -582,7 +582,7 @@ export default async function Lignes({
             <div className="encadre-ligne">
               <div>
                 <strong id="swap-phone" className="numero-ligne" />
-                <span id="swap-esim-badge" className="badge badge-esim masque">
+                <span id="swap-esim-badge" className="badge badge-esim" style={{ display: "none" }}>
                   <i className="bi bi-sim" /> eSIM
                 </span>
               </div>
@@ -596,7 +596,7 @@ export default async function Lignes({
               <i className="bi bi-clock-history" /> Voir l'historique des SIM précédentes
             </button>
           </div>
-          <div id="sim-history-panel" className="encadre masque defilant" />
+          <div id="sim-history-panel" className="encadre defilant" style={{ display: "none" }} />
           <div className="form-grid">
             <div className="form-group form-full">
               <label htmlFor="swap-reason">Motif du changement *</label>
@@ -658,13 +658,13 @@ export default async function Lignes({
               <label htmlFor="swap-new-puk">Nouveau code PUK</label>
               <input type="text" name="new_puk" id="swap-new-puk" placeholder="12345678" />
             </div>
-            <div className="form-group form-full masque" id="swap-eid-row">
+            <div className="form-group form-full" style={{ display: "none" }} id="swap-eid-row">
               <label htmlFor="swap-new-eid">
                 Nouvel EID <span className="label-normal">(si l'appareil change)</span>
               </label>
               <input type="text" name="new_eid" id="swap-new-eid" placeholder="89049032..." />
             </div>
-            <div className="form-group form-full masque" id="swap-code-row">
+            <div className="form-group form-full" style={{ display: "none" }} id="swap-code-row">
               <label htmlFor="swap-new-code">Nouveau code d'activation opérateur</label>
               <textarea
                 name="new_activation_code"
@@ -730,7 +730,11 @@ export default async function Lignes({
                 placeholder="Informations complémentaires..."
               />
             </div>
-            <div id="archive-line-device-section" className="form-group form-full masque">
+            <div
+              id="archive-line-device-section"
+              className="form-group form-full"
+              style={{ display: "none" }}
+            >
               <label className="case-encadree">
                 <input
                   type="checkbox"

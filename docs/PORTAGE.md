@@ -217,7 +217,7 @@ reprise de données : l'application est vide) :
   `public/js/coque.js`) ; reste la recherche globale
   (`ajax_global_search`, `doGlobalSearch`), thème, modales (`openModal`, `closeModal`,
   `openEditModal`), recherche dans les tableaux (`tableSearch`, `toggleAdvSearch`)
-- [ ] Ajout rapide depuis un formulaire (`ajax_quickadd`, `quickAddOpen`, `quickAddSave`,
+- [~] Ajout rapide depuis un formulaire (`/api/ajout-rapide`, `public/js/simcity.js` ; ex-`ajax_quickadd`, `quickAddOpen`, `quickAddSave`,
   `qaBindLookup`) : service, modèle, forfait, opérateur, compte de facturation, agent
 - [ ] Fiche agent en modale (`ajax_agent_details`, l. 3070-3394) : lignes, matériels, bons
   (paires remise / restitution), pièces jointes, historique
@@ -229,18 +229,21 @@ reprise de données : l'application est vide) :
 - [ ] Répartition par marque, Top 5 services, dernières lignes enregistrées
 
 ### Lignes (`lines`, onglets active / stock / suspended / archive, l. 5309-5663)
-- [ ] Liste avec recherche, tri, pagination, sélection multiple (`bulk` archive / restaurer)
-- [ ] Formulaire ajout / modification (`line` add / edit, l. 4860-4940) : numéro, agent
+- [~] Liste avec recherche, sélection multiple (`bulk` archive / restaurer) — `src/modules/parc/lignes.ts`,
+  `src/app/(app)/lignes/page.tsx`, `public/js/parc.js`. Restent : lien vers la fiche agent et
+  icône 🖨️ du bon (modules Fiche agent et Bons)
+- [~] Formulaire ajout / modification (`line` add / edit, l. 4860-4940) : numéro, agent
   (`bindAgentPicker`, `ajax_agent_search`), compte de facturation, forfait, service, statut,
   ICCID, PIN/PUK 1 et 2, RIO, eSIM (EID, code d'activation), SIM vierge, appareil personnel,
   matériel associé, options, contrôles (`lineFormCheck`, `statusFormCheck`, proposition de
   statut `openStatusProposal`)
-- [ ] Changement de carte SIM (`sim_swap`, l. 4820) : motifs, SIM prise en stock
+- [~] Changement de carte SIM (`sim_swap`, l. 4820) : motifs, SIM prise en stock
   (`fillSwapFromStock`), historique (`ajax_sim_history`)
-- [ ] Archiver / résilier une ligne (motifs, matériel associé) ; restaurer
+- [~] Archiver / résilier une ligne (motifs, matériel associé) ; restaurer
 
 ### Matériels (`devices`, onglets active / stock / archive, l. 5666-5932)
-- [ ] Liste, sélection multiple, formulaire (`device` add / edit / archive / restore,
+- [~] Liste, recherche avancée (filtres serveur), sélection multiple, formulaire (`device` add / edit / archive / restore,
+  `src/modules/parc/materiels.ts` ; reste le lien vers la fiche agent,
   l. 4773-4819) : IMEI 1 et 2, n° de série, n° d'inventaire, modèle, statut, agent, service,
   date d'achat, MDM ; archivage (perdu, volé, cassé, obsolète) avec ligne associée
 - [ ] Attribution rapide agent ↔ matériel / ligne (`quick_assign`, l. 4718, réponse AJAX)
@@ -262,7 +265,7 @@ reprise de données : l'application est vide) :
   `simcity_name_found_in`) ; lignes facturées inconnues de SimCity
 
 ### Référentiels et paramètres (`refs`, l. 8088-10104)
-- [ ] Onglets Utilisateurs (actifs / partis), Services (+ visas chef et D.G.A., nombre de
+- [~] Onglets Utilisateurs (actifs / partis, `/utilisateurs`), Services (+ visas chef et D.G.A., nombre de
   lignes et matériels), Modèles, Forfaits, Opérateurs, Comptes de facturation, Comptes admin
   (activer / désactiver / supprimer, source 🌐 AD, visa DSI dessiné : `admin_signature`)
 - [ ] Paramètres → Général : logo des bons PDF (upload 1 Mo), URL publique du site, couleur
@@ -339,6 +342,23 @@ reprise de données : l'application est vide) :
 
 ## 9. Écarts prévisibles (à confirmer)
 
+Constatés pendant le portage (corrections volontaires d'anomalies de l'application PHP) :
+- Ajout rapide d'un opérateur : l'adresse du site est contrôlée (http/https) comme dans le
+  référentiel ; en PHP, l'ajout rapide l'enregistrait sans contrôle (XSS stocké possible dans
+  la barre latérale).
+- Modifier une SIM vierge sans saisir de numéro la laisse vierge ; en PHP, elle perdait ce
+  statut et recevait un numéro vide (le formulaire de modification n'a pas la case).
+- Un numéro de ligne ou un IMEI en double donne un message explicite (« existe déjà ») au lieu
+  du message générique d'échec.
+- Liste de SIM du changement de SIM : libellé « ICCID » au lieu de « IMEI ».
+- Comptes admin : les entrées de journal portent l'identifiant du compte dans le libellé
+  (l'identifiant interne n'est plus un entier). Un administrateur simple ne voit plus les
+  boutons qu'il ne peut pas utiliser (ajout, modification des autres comptes).
+- Recherche d'agent : « Prénom Nom » et « Nom Prénom » trouvés mot par mot, sans tenir compte
+  de la casse.
+
+Prévus :
+
 - Sauvegardes au format `pg_dump --format=custom` au lieu d'un `.sql` MySQL.
 - Les tâches déclenchées par une visite (sauvegarde, relances) passent à de vrais crons : la
   sauvegarde a lieu à 2 h au lieu de « à la première visite après 24 h », les relances partent
@@ -373,7 +393,11 @@ connexion dans le navigateur, routes cron (401 / 404 / 405 / 200 / 409), dump re
 1. ~~Décisions du § 0.~~
 2. ~~Création de `simcity-next` à partir du socle de sentinelle-next (§ 1, § 4, § 5).~~
 3. ~~`schema.prisma`~~ et seed initial (§ 2) : fait.
-4. Référentiels, lignes, matériels, fiche agent (§ 7, le cœur du parc).
+4. ~~Référentiels, utilisateurs, lignes, matériels (§ 7)~~ : portés le 30/11/2026 et vérifiés
+   dans le navigateur (ajout, modification, archivage, départ d'un agent, changement de SIM,
+   recherche avancée, ajout rapide, garde-fous des comptes admin). Restent : la fiche agent
+   (modale, avec l'attribution rapide `quick_assign`), à porter avec les bons dont elle dépend,
+   et la recherche dans l'annuaire AD des formulaires agent et service.
 5. Bons et signature publique, puis demandes et circuit de validation (la tâche `relances` prend
    alors son vrai contenu).
 6. Facturation, imports CSV / SFR, sauvegardes (écran Maintenance, restauration), API chatIA,
