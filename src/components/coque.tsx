@@ -1,6 +1,6 @@
 import { ScriptsApres } from "@/components/scripts-apres";
 import { ConfigAjoutRapide, type Option } from "@/components/ui";
-import { entreeActive, MENU } from "@/lib/navigation";
+import { entreeActive, MENU, titrePage } from "@/lib/navigation";
 import type { Flash, FlashCategory } from "@/server/flash";
 import type { CurrentUser } from "@/server/guards";
 
@@ -125,7 +125,7 @@ export function Coque({
           >
             <i className="bi bi-list" />
           </button>
-          <span className="topbar-title">{active?.titre ?? "Accueil"}</span>
+          <span className="topbar-title">{titrePage(pathname)}</span>
         </div>
         {flashes.length ? (
           <div className="flashes">

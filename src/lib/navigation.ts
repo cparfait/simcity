@@ -75,3 +75,11 @@ export function entreeActive(chemin: string): EntreeMenu | undefined {
     e.href === "/" ? chemin === "/" : chemin === e.href || chemin.startsWith(`${e.href}/`),
   ).sort((a, b) => b.href.length - a.href.length)[0];
 }
+
+/** Titres des pages qui n'ont pas d'entrée dans le menu. */
+const HORS_MENU: Record<string, string> = { "/marques": "Parc par marque et modèle" };
+
+/** Titre de la barre supérieure pour un chemin. */
+export function titrePage(chemin: string): string {
+  return HORS_MENU[chemin] ?? entreeActive(chemin)?.titre ?? "Accueil";
+}
