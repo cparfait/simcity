@@ -77,6 +77,26 @@ export function compteService(cfg: ConfigLdap): string {
   return `${compte}@${domaine}`;
 }
 
+/** Codes « data » d'Active Directory sur un bind refusé (erreur 49 / 0x31). */
+const CODES_AD: Record<string, string> = {
+  "525": "compte introuvable",
+  "52e": "identifiant ou mot de passe incorrect",
+  "530": "connexion interdite à cette heure",
+  "531": "connexion interdite depuis ce poste",
+  "532": "mot de passe expiré",
+  "533": "compte désactivé",
+  "701": "compte expiré",
+  "773": "le mot de passe doit être changé",
+  "775": "compte verrouillé",
+};
+
+/** Ajoute la signification du code AD au message brut. */
+export function expliquerErreurAd(message: string): string {
+  const code = /data ([0-9a-f]{3}),/i.exec(message)?.[1]?.toLowerCase();
+  const sens = code ? CODES_AD[code] : undefined;
+  return sens ? `${message} — ${sens}` : message;
+}
+
 /** Échappe une valeur pour un filtre LDAP (RFC 4515). */
 export function esc(v: string | null | undefined): string {
   let out = v ?? "";
@@ -213,16 +233,18 @@ export async function testerConnexionLdap(cfg: ConfigLdap): Promise<[boolean, st
     : ca?.fichiers.length
       ? ` CA : ${ca.fichiers.join(", ")} (${ca.certificats.length} certificat(s)).`
       : "";
+  const compte = cfg.ldap_bind_user && cfg.ldap_bind_password ? compteService(cfg) : "";
+  const noteCompte = compte ? ` Compte envoyé : ${compte}.` : "";
   try {
-    if (cfg.ldap_bind_user && cfg.ldap_bind_password) {
-      await client.bind(compteService(cfg), cfg.ldap_bind_password);
+    if (compte) {
+      await client.bind(compte, cfg.ldap_bind_password);
       return [true, `Connexion et authentification réussies via ${proto}.${noteCa}`];
     }
     await client.bind("", "");
     return [true, `Connexion au serveur réussie via ${proto} (aucun compte de service).${noteCa}`];
   } catch (e) {
-    const msg = expliquerErreurTls(e instanceof Error ? e.message : String(e));
-    return [false, `Échec de connexion LDAP : ${msg}${noteCa}`];
+    const msg = expliquerErreurAd(expliquerErreurTls(e instanceof Error ? e.message : String(e)));
+    return [false, `Échec de connexion LDAP : ${msg}${noteCompte}${noteCa}`];
   } finally {
     await client.unbind().catch(() => {});
   }
