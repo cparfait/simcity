@@ -2,7 +2,6 @@
  * Écrans de Référentiels et Paramètres → Paramètres (port des sous-onglets general,
  * email, requests, security d'index.php).
  */
-import { APorter } from "@/components/a-porter";
 import { ScriptsApres } from "@/components/scripts-apres";
 import { Csrf, Onglets } from "@/components/ui";
 import { couleurValide } from "@/lib/theming";
@@ -1109,9 +1108,7 @@ export async function VueParametres({
       {sub === "email" ? <Email csrf={csrf} cfg={cfg} user={user} /> : null}
       {sub === "requests" ? <Demandes csrf={csrf} cfg={cfg} /> : null}
       {sub === "security" ? <Securite csrf={csrf} cfg={cfg} user={user} /> : null}
-      {sub === "api" || sub === "maintenance"
-        ? (extra ?? <APorter titre={SOUS_ONGLETS[sub].libelle} />)
-        : null}
+      {sub === "api" || sub === "maintenance" ? extra : null}
       <ScriptsApres srcs={["/js/parametres.js"]} />
       <ScriptsApres srcs={["/js/bon.js"]} />
     </>

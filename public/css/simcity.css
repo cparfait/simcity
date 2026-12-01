@@ -151,9 +151,6 @@ a{color:inherit;text-decoration:none} a:hover{color:var(--primary)}
 .flash-warning{background:rgba(245,158,11,.1);color:var(--warning);border-left-color:var(--warning);}
 .flash-success{background:var(--success-dim);color:var(--success);border-left-color:var(--success);}
 .flash-info{background:var(--info-dim);color:var(--info);border-left-color:var(--info);}
-.a-porter{max-width:640px;margin:2rem auto;text-align:center;color:var(--text2);}
-.a-porter i{font-size:2.4rem;color:var(--primary);display:block;margin-bottom:1rem;}
-.a-porter h2{color:var(--text-strong);font-size:1.25rem;margin:0 0 .5rem;}
 .onglets{display:flex;gap:10px;margin-bottom:1rem;border-bottom:2px solid var(--border);flex-wrap:wrap;}
 .badge-onglet{font-size:.68rem;}
 .nowrap{white-space:nowrap;}

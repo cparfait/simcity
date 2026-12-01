@@ -49,7 +49,7 @@ Les numéros de ligne renvoient à `index.php` sauf mention contraire.
 - [x] Actifs statiques : `assets/logo.svg`, polices IBM Plex (`vendor/fonts`, `plex.css`),
   Bootstrap Icons 1.x, Chart.js (aujourd'hui `vendor/`, verrouillés par `vendor.lock.json` et
   `tests/vendor_test.php` → passent en dépendances npm)
-- [ ] `qrcode-generator` (`js/`) → `qrcode.react` (ou `qrcode` côté serveur)
+- [~] `qrcode-generator` (`js/`) → `qrcode.react` (ou `qrcode` côté serveur)
 
 ## 2. Modèle de données (`schema.php` → `prisma/schema.prisma`)
 
@@ -132,8 +132,9 @@ reprise de données : l'application est vide) :
 - [x] Une route par tâche, `POST /api/cron/<tâche>`, en-tête `x-cron-secret` comparé à temps
   constant à `CRON_SECRET`, réponse JSON (`ok`, durée, résumé), code HTTP ≠ 200 en cas d'échec ;
   chaque exécution est inscrite dans un journal `cron_runs` (tâche, début, fin, statut, message).
-  Reste l'affichage dans Paramètres → Maintenance (avec l'écran). La tâche `relances` existe mais
-  répond « ignorée » tant que le module Demandes n'est pas porté. `/health` signale une
+  La dernière exécution de la sauvegarde s'affiche dans Paramètres → Maintenance ; la tâche
+  `relances` relance les valideurs restés sans réponse depuis `request_reminder_days` jours.
+  `/health` signale une
   sauvegarde réussie depuis plus de 26 h
 - [x] Une seule exécution en cours par tâche : index unique partiel sur `cron_runs`
   (`status = 'en_cours'`), une exécution concurrente répond 409 ; une ligne restée en cours
@@ -170,13 +171,13 @@ reprise de données : l'application est vide) :
   → `src/lib/format.ts` + tests
 - [~] `logHistory` porté ; `fetchEntityHistory` / `simcity_line_periods` / `simcity_duree_depuis`
   (l. 2724-2787) → `src/server/historique.ts`
-- [ ] `statusBadge`, `requestStatusInfo`, `requestTypeLabel` → `src/lib/libelles.ts`
+- [~] `statusBadge`, `requestStatusInfo`, `requestTypeLabel` → `src/lib/libelles.ts`
 - [x] `getSetting` + clés `LDAP_*` / `MAIL_*` verrouillées 🔒 quand la variable
   d'environnement est définie (`ldap_env_locked`, `smtp_env_locked`) → `config-store`
 - [x] Couleur principale du site (`uiPrimaryColor`, `uiColorMix`, `uiPrimaryCssOverride`,
   l. 792-823) et logo SVG teinté (`?logo`, l. 2489) → `theming.ts`, `/logo.svg`
 - [x] Thème clair / sombre (`applyTheme`, `toggleTheme`)
-- [ ] Limitation des pages publiques `publicRateAllow` (rafale 20 / 5 min, 150 / jour, l. 915-950)
+- [~] Limitation des pages publiques `publicRateAllow` (rafale 20 / 5 min, 150 / jour, l. 915-950)
 - [x] Chiffrement en transit vers MySQL : sans objet (PostgreSQL dans le réseau Docker)
 
 ## 5. Authentification (`index.php` § 4, `ldap_auth.php`)
@@ -190,7 +191,7 @@ reprise de données : l'application est vide) :
   port auto 389/636, groupe requis (groupes imbriqués inclus), groupe des super-admins piloté
   depuis l'AD (accordé / retiré à chaque connexion, épargne le dernier super-admin),
   provisionnement automatique (jamais super-admin) → `ldapts`, repris du module de sentinelle-next
-- [ ] `ldap_search_people` (recherche d'agents dans l'annuaire, `adlookup`, `bindAgentAd`)
+- [~] `ldap_search_people` (recherche d'agents dans l'annuaire, `adlookup`, `bindAgentAd`)
 - [~] `ldap_test_connection` (bouton « Tester la connexion », compte de service)
 
 ## 6. Pages publiques (sans session, par jeton)
@@ -200,15 +201,15 @@ reprise de données : l'application est vide) :
   lignes → Active ; restitution : matériels et lignes → Stock, déliaison), bon expiré / annulé /
   déjà signé, restitution bloquée tant que la remise n'est pas signée, `localStorage`
   `simcity_bon_signed` pour rafraîchir l'écran admin
-- [ ] **Formulaire de demande** `?page=demande` (l. 1062-1477) : champ piège `website`,
+- [~] **Formulaire de demande** `?page=demande` (l. 1062-1477) : champ piège `website`,
   recherche d'agent et de son équipement (`ajax_request_lookup`, `ajax_request_equipment`,
   `ajax_request_has`), motifs de remplacement paramétrables, renvoi des liens de suivi par e-mail
   (`ajax_request_send_links`), numéro de demande (`requestNumero`), accusé de réception
-- [ ] **Suivi** `?page=demande_suivi&t=` (l. 1479-1536) : état et frise des visas
-- [ ] **Visa d'un valideur** `?page=valider&token=` (l. 1538-1755) : favorable / défavorable
+- [~] **Suivi** `?page=demande_suivi&t=` (l. 1479-1536) : état et frise des visas
+- [~] **Visa d'un valideur** `?page=valider&token=` (l. 1538-1755) : favorable / défavorable
   (avis obligatoire si défavorable), avancement du circuit (`requestAdvance`), liste des autres
   demandes du même valideur, états « close », « pas encore votre tour », « à qualifier »
-- [ ] Gabarit public commun (`requestPublicCss`, `requestPublicBrand`, `requestLogoUrl`)
+- [~] Gabarit public commun (`requestPublicCss`, `requestPublicBrand`, `requestLogoUrl`)
 
 ## 7. Écrans de l'application (`index.php` § 7)
 
@@ -223,10 +224,10 @@ reprise de données : l'application est vide) :
   (paires remise / restitution), pièces jointes, historique
 
 ### Tableau de bord (`dashboard`, l. 4969-5306)
-- [ ] Compteurs utilisateurs / lignes / mobiles déployés et en stock + boutons « Nouveau »
-- [ ] Points d'attention (seuils `sim_stock_alert`, `device_stock_alert`, demandes en retard)
-- [ ] Bons en attente de signature ; demandes de téléphone en cours
-- [ ] Répartition par marque, Top 5 services, dernières lignes enregistrées
+- [~] Compteurs utilisateurs / lignes / mobiles déployés et en stock + boutons « Nouveau »
+- [~] Points d'attention (seuils `sim_stock_alert`, `device_stock_alert`, demandes en retard)
+- [~] Bons en attente de signature ; demandes de téléphone en cours
+- [~] Répartition par marque, Top 5 services, dernières lignes enregistrées
 
 ### Lignes (`lines`, onglets active / stock / suspended / archive, l. 5309-5663)
 - [~] Liste avec recherche, sélection multiple (`bulk` archive / restaurer) — `src/modules/parc/lignes.ts`,
@@ -251,37 +252,37 @@ reprise de données : l'application est vide) :
 ### Parc par marque et modèle (`brands`, l. 5935-6004)
 
 ### Facturation / Contrôle (`invoices`, l. 6007-8085)
-- [ ] Tableau de bord : évolution du coût et du parc, Top 10 des lignes, historique mensuel,
+- [~] Tableau de bord : évolution du coût et du parc, Top 10 des lignes, historique mensuel,
   répartition par forfait, remise marché, répartition par service, terminaux et accessoires
   facturés, régularisations et avoirs, activité du parc
-- [ ] Factures : dépôt groupé de PDF (`invoice` upload, super-admin), suppression, ré-analyse
+- [~] Factures : dépôt groupé de PDF (`invoice` upload, super-admin), suppression, ré-analyse
   (`reparse`), téléchargement du PDF (`?page=invoice_pdf`)
-- [ ] Consommations : filtres (hors-forfait, international, surtaxés, sans conso, inconnue,
+- [~] Consommations : filtres (hors-forfait, international, surtaxés, sans conso, inconnue,
   sans service), tris, totaux
-- [ ] Alertes : facture manquante, ligne sans consommation, hors-forfait, surtaxé,
+- [~] Alertes : facture manquante, ligne sans consommation, hors-forfait, surtaxé,
   international, remise marché, variation de conso, alertes globales ; seuils `inv_alert_*`
   (`thresholds`)
-- [ ] Rapprochement des noms (utilisateur SFR ↔ agent SimCity, `simcity_name_matches`,
+- [~] Rapprochement des noms (utilisateur SFR ↔ agent SimCity, `simcity_name_matches`,
   `simcity_name_found_in`) ; lignes facturées inconnues de SimCity
 
 ### Référentiels et paramètres (`refs`, l. 8088-10104)
 - [~] Onglets Utilisateurs (actifs / partis, `/utilisateurs`), Services (+ visas chef et D.G.A., nombre de
   lignes et matériels), Modèles, Forfaits, Opérateurs, Comptes de facturation, Comptes admin
   (activer / désactiver / supprimer, source 🌐 AD, visa DSI dessiné : `admin_signature`)
-- [ ] Paramètres → Général : logo des bons PDF (upload 1 Mo), URL publique du site, couleur
+- [~] Paramètres → Général : logo des bons PDF (upload 1 Mo), URL publique du site, couleur
   du site, seuils d'alerte stock, purge d'un secret stocké (`secret_purge`)
-- [ ] Paramètres → Envoi d'e-mails : SMTP (hôte, port, tls/ssl/none, identifiants,
+- [~] Paramètres → Envoi d'e-mails : SMTP (hôte, port, tls/ssl/none, identifiants,
   expéditeur), test (`smtp_test`), personnalisation des 8 modèles (`mail_tpl` : test, accusé,
   nouvelle, visa, validée, refusée, suivi, bon ; sujet, titre, corps, activé), couleurs du
   bandeau, aperçu (`ajax_mail_preview`)
-- [ ] Paramètres → Demandes de téléphone : adresse notifiée, délai de relance, visas DSI et
+- [~] Paramètres → Demandes de téléphone : adresse notifiée, délai de relance, visas DSI et
   DGS par défaut, textes du formulaire public, circuits enregistrés (`req_circuit` save /
   delete, `presetAddRow`, `circuitSortable`)
-- [ ] Paramètres → Sécurité (AD/LDAP) : tous les champs `LDAP_*`, verrous 🔒, test
-- [ ] Paramètres → API chatIA (super-admin) : activation, génération / révocation de la clé
+- [~] Paramètres → Sécurité (AD/LDAP) : tous les champs `LDAP_*`, verrous 🔒, test
+- [~] Paramètres → API chatIA (super-admin) : activation, génération / révocation de la clé
   (empreinte seule stockée), débit, adresses autorisées, identifiants techniques, dernier appel,
   usage
-- [ ] Paramètres → Maintenance (super-admin) : sauvegardes (liste, créer, télécharger,
+- [~] Paramètres → Maintenance (super-admin) : sauvegardes (liste, créer, télécharger,
   supprimer, restaurer avec ou sans fichiers, restaurer un `.sql` externe), planification,
   cohérence fichiers ↔ base (références cassées, orphelins à supprimer), import CSV (aperçu,
   rapprochement des utilisateurs, purge optionnelle, modèle `?page=import_template`), import
@@ -298,36 +299,37 @@ reprise de données : l'application est vide) :
   du lien de signature, signatures agent et DSI — **pas** de PDF serveur, Puppeteer inutile
 
 ### Demandes de téléphone (`requests`, l. 10341-10754, et entité `request`, l. 3827-3934)
-- [ ] Liste (filtres par statut, ouvertes / closes) et fiche : la demande, agent au
+- [~] Liste (filtres par statut, ouvertes / closes) et fiche : la demande, agent au
   référentiel et équipement actuel, circuit de validation éditable (`circuitAddRow`,
   `circuitPrependDirection`), actions, historique
-- [ ] Actions : lier à un agent, lancer le circuit (e-mails aux valideurs), relancer, refuser,
+- [~] Actions : lier à un agent, lancer le circuit (e-mails aux valideurs), relancer, refuser,
   annuler, générer le bon de remise, marquer livrée
-- [ ] Récapitulatif imprimable `?page=pdf_demande` (l. 1759-1832)
+- [~] Récapitulatif imprimable `?page=pdf_demande` (l. 1759-1832)
 
 ### Statistiques (`stats`, l. 10757-11030)
-- [ ] 11 graphiques Chart.js : marques, statuts matériels, opérateurs, forfaits, services,
+- [~] 11 graphiques Chart.js : marques, statuts matériels, opérateurs, forfaits, services,
   demandes par mois / statut / type / motif, facturation par mois / service ; clic → liste filtrée
 
 ### Téléchargements protégés
-- [ ] `?page=attachment` (pièces jointes), `?page=backup_download`, `?page=backup_sql`
-  (export SQL à la volée), `?page=invoice_pdf`
+- [~] `?page=attachment` → `/pieces-jointes/<id>`, `?page=backup_download` → `/sauvegardes/<nom>`,
+  `?page=invoice_pdf` → `/facture-pdf/<id>`. `?page=backup_sql` (export à la volée) non repris :
+  « Sauvegarder maintenant » puis téléchargement du fichier produit
 
 ## 8. Bibliothèques métier (logique pure → `src/lib`, `src/server`, testées)
 
-- [ ] `invoice_lib.php` (648 l.) : validation, `pdftotext -layout` (`SIMCITY_PDFTOTEXT`,
+- [~] `invoice_lib.php` (648 l.) : validation, `pdftotext -layout` (`SIMCITY_PDFTOTEXT`,
   délai 60 s), en-tête 9A / 9T / 9AF / 9AA, regroupement des lignes, blocs par numéro,
   consommations, terminaux, libellés de forfait, import et ré-analyse → `child_process.execFile`
-- [ ] `sfr_parc_lib.php` (543 l.) : lecture xlsx (zip + XML écrits à la main → exceljs),
+- [~] `sfr_parc_lib.php` (543 l.) : lecture xlsx (zip + XML, toujours sans dépendance : `src/modules/maintenance/lecture.ts`),
   correspondance des 23 colonnes, normalisation (chiffres, codes, dates, statuts), comparaison,
   application poste par poste ; codes PIN/PUK jamais journalisés
-- [ ] `import_lib.php` (396 l.) : CSV (séparateur et encodage détectés), marques reconnues,
+- [~] `import_lib.php` (396 l.) : CSV (séparateur et encodage détectés), marques reconnues,
   catégorie devinée, création à la volée des référentiels, doublons ignorés, purge
-- [ ] `files_lib.php` (354 l.) : archive tar.gz de `uploads/` (écrite à la main), extraction
+- [~] `files_lib.php` (354 l.) : archive tar.gz de `uploads/` (écrite à la main), extraction
   sûre (chemins, extensions bloquées), rapprochement disque ↔ base, suppression des orphelins
-- [ ] `backup_lib.php` (204 l.) : dump SQL en PHP, rotation, liste, restauration → `pg_dump` /
+- [~] `backup_lib.php` (204 l.) : dump SQL en PHP, rotation, liste, restauration → `pg_dump` /
   `pg_restore` (voir § 9)
-- [ ] `api_lib.php` (570 l.) + `api.php` : API chatIA en lecture seule, ressources `etat`,
+- [~] `api_lib.php` (570 l.) + `api.php` : API chatIA en lecture seule, ressources `etat`,
   `ligne`, `agent`, `stock`, `synthese`, clé Bearer comparée à temps constant, filtrage IPv4 /
   IPv6 / CIDR, débit par adresse, refus après 20 échecs en 15 min, HTTPS exigé, liste blanche
   des colonnes (jamais PIN/PUK, RIO, EID, code eSIM, e-mails, notes, signatures, jetons)
@@ -335,7 +337,7 @@ reprise de données : l'application est vide) :
 - [~] Envoi d'e-mails : client SMTP écrit à la main (`smtpSendMail`, l. 1971-2032) → Nodemailer ;
   gabarit `requestMailShell`, `requestMailButton` (tables compatibles Outlook), `mailRender`,
   `mailDemoVars`, `mailTplEnabled`
-- [ ] Circuit de validation : `requestDefaultSteps` (chef de service, DSI, DGA, DGS),
+- [~] Circuit de validation : `requestDefaultSteps` (chef de service, DSI, DGA, DGS),
   `requestSendStepEmail`, `requestAdvance`, `requestMatchAgent`, `requestOpenByEmail`
 - [~] Bons : `bonNumero`, `bonSnapshotItems`, `bonItemIds`, `bonCycleClosed`, `createBon`
   (numéro unique, nouvel essai sur doublon)
@@ -382,11 +384,11 @@ Prévus :
 
 ## 10. Tests (`tests/` → Vitest)
 
-- [ ] `invoice_parse_test.php` (47 vérifications, jeu `fixtures/facture_9a_synthetique.txt`)
-- [ ] `parc_import_test.php` (55 vérifications)
+- [x] `invoice_parse_test.php` → `src/modules/facturation/analyse.test.ts` (même jeu synthétique)
+- [~] `parc_import_test.php` → `src/modules/maintenance/lecture.test.ts` (classeur construit en mémoire)
 - [ ] `files_backup_test.php` (25 vérifications)
-- [ ] `api_test.php` (71 vérifications : clé, adresses, liste blanche, paramètres)
-- [ ] `vendor_test.php` : sans objet (dépendances npm + `pnpm audit`)
+- [x] `api_test.php` → `src/modules/api/lib.test.ts` (clé, adresses, liste blanche, paramètres)
+- [x] `vendor_test.php` : sans objet (dépendances npm + `pnpm audit`)
 - [ ] `smoke.sh` (recette HTTP : agent, ligne, matériel, API) → tests d'intégration sur
   PostgreSQL de test
 - [ ] Nouveaux tests : formats de noms / téléphones, cycle d'un bon, circuit de validation,
@@ -394,30 +396,25 @@ Prévus :
 
 ## Reste à faire
 
-Socle posé le 30/11/2026 (étapes 1 et 2 ci-dessous) : schéma complet et migration initiale,
-connexion locale et AD, droits super-admin / admin, réglages avec verrous d'environnement,
-coque à l'identique, tâches planifiées (crontab, journal `cron_runs`, sauvegarde réelle).
-Vérifié : `pnpm lint`, `pnpm typecheck`, `pnpm test` (25 tests), migration sur PostgreSQL 18,
-connexion dans le navigateur, routes cron (401 / 404 / 405 / 200 / 409), dump relu par
-`pg_restore`. Non vérifié : image Docker (voir § 1), connexion AD.
+Tous les écrans et modules de l'application PHP sont portés (1er/12/2026) et vérifiés dans le
+navigateur sur la base de test : référentiels, utilisateurs, lignes, matériels, fiche agent, bons
+et signature, demandes de téléphone (formulaire public, suivi, visas, relances), tableau de bord,
+recherche globale, parc par marque, statistiques, facturation (import des 27 factures PDF locales,
+tous les onglets), maintenance (sauvegarde, vidage puis restauration complète base + fichiers,
+imports CSV et SFR), API chatIA. `pnpm lint`, `pnpm typecheck`, `pnpm test` (62 tests) et
+`pnpm build` passent.
 
-1. ~~Décisions du § 0.~~
-2. ~~Création de `simcity-next` à partir du socle de sentinelle-next (§ 1, § 4, § 5).~~
-3. ~~`schema.prisma`~~ et seed initial (§ 2) : fait.
-4. ~~Référentiels, utilisateurs, lignes, matériels (§ 7)~~ : portés le 30/11/2026 et vérifiés
-   dans le navigateur (ajout, modification, archivage, départ d'un agent, changement de SIM,
-   recherche avancée, ajout rapide, garde-fous des comptes admin). Restent : la fiche agent
-   (modale, avec l'attribution rapide `quick_assign`), à porter avec les bons dont elle dépend,
-   et la recherche dans l'annuaire AD des formulaires agent et service.
-5. ~~Bons et signature publique~~ : portés le 30/11/2026 et vérifiés dans le navigateur
-   (remise, QR code, signature publique, mise en service, couverture par un bon signé,
-   restitution partielle et sa signature, historique des cycles, fiche agent, attribution
-   rapide, pièces jointes). `src/modules/bons/server.ts`, `/signer/<jeton>`, `/bon`, `/bons`,
-   `/utilisateurs/<id>`, `src/server/mailer.ts`, `src/server/courriels.ts`. Non vérifié : l'envoi
-   réel d'un e-mail (pas de serveur SMTP ici). Restent pour l'écran Paramètres : le logo des bons
-   (upload) et la personnalisation des e-mails.
-6. Demandes de téléphone et circuit de validation (la tâche `relances` prend alors son vrai contenu) (la tâche `relances` prend
-   alors son vrai contenu).
-6. Facturation, imports CSV / SFR, sauvegardes (écran Maintenance, restauration), API chatIA,
-   statistiques.
-7. Vérification côte à côte des deux applications sur un même jeu de données de test.
+Points à vérifier :
+
+1. **Comparaison côte à côte** des deux applications sur un même jeu de données (les cases `[~]`).
+2. **Facturation, total des factures** : « Montant total HT » de l'en-tête est lu comme en PHP
+   (même expression) ; sur les factures réelles il vaut le montant **avant remise**, d'où un
+   « écart » dans la colonne Contrôle de l'onglet Factures. Comportement identique à l'ancienne
+   application, à confirmer.
+3. **Facturation, consommations** : sur les factures réelles, environ 10 lignes sur 350 seulement
+   ont des appels détectés (324 lignes « sans consommation »). Le parseur applique les mêmes
+   expressions que le PHP ; à comparer avec l'ancienne application sur une même facture avant de
+   conclure (mise en page des duplicatas).
+4. **Non vérifiés ici** : envoi réel d'e-mails (pas de SMTP), connexion AD, image Docker (le
+   build local échoue sur le proxy TLS de l'`apk`, à valider en CI), export SFR réel (testé sur
+   un classeur synthétique).

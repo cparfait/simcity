@@ -48,7 +48,9 @@ export function cheminPdf(pdfPath: string | null): string | null {
 export function extraireTexte(pdf: string): Promise<string> {
   const bin = process.env.SIMCITY_PDFTOTEXT || "pdftotext";
   return new Promise((resolve, reject) => {
-    const p = spawn(bin, ["-layout", "-enc", "UTF-8", pdf, "-"], { windowsHide: true });
+    const p = spawn(/* turbopackIgnore: true */ bin, ["-layout", "-enc", "UTF-8", pdf, "-"], {
+      windowsHide: true,
+    });
     const out: Buffer[] = [];
     let err = "";
     let fini = false;
