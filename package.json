@@ -43,7 +43,7 @@
     "prisma": "^7.10.1",
     "tsx": "^4.23.13",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.11"
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@11.5.0",
   "engines": {
