@@ -418,6 +418,13 @@ export async function viderDonnees(
   );
 }
 
+/** Purge complète (données, référentiels, paramètres remis par défaut) ; comptes conservés. */
+export async function purger(): Promise<void> {
+  await supprimerFichiersDonnees();
+  await vider([...DONNEES, ...REFERENTIELS, "settings"]);
+  await semerReglages();
+}
+
 /** Réinitialisation : toutes les données et les paramètres ; comptes et circuits conservés. */
 export async function reinitialiser(user: CurrentUser): Promise<Resultat> {
   let securite = "";
@@ -426,9 +433,7 @@ export async function reinitialiser(user: CurrentUser): Promise<Resultat> {
   } catch {
     securite = "";
   }
-  await supprimerFichiersDonnees();
-  await vider([...DONNEES, ...REFERENTIELS, "settings"]);
-  await semerReglages();
+  await purger();
   await logHistory("admin", 0, "Réinitialisation complète de la base", user.username);
   return ok(
     `Base réinitialisée${securite ? ` (sauvegarde de sécurité : ${securite})` : ""} — paramètres remis par défaut, comptes d'administration conservés.`,

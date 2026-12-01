@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { actionImport } from "@/modules/maintenance/actions-imports";
 import {
   creerSauvegarde,
   type Resultat,
@@ -42,7 +43,12 @@ export async function POST(req: Request) {
           "danger",
         );
       }
-      const act = String(form.get("_action") ?? "");
+      // Dernière valeur : un bouton « Annuler » nommé _action suit le champ caché.
+      const act = String(form.getAll("_action").at(-1) ?? "");
+      if (act.startsWith("import_") || act.startsWith("parc_")) {
+        const ri = await actionImport(act, form, user);
+        return redirigerAvecMessage(ri.vers ?? RETOUR, ri.message, ri.categorie);
+      }
       const champ = (k: string) => String(form.get(k) ?? "");
       let r: Resultat;
       if (act === "backup_run") r = await creerSauvegarde(user);

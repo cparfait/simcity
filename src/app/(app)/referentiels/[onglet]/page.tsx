@@ -255,7 +255,7 @@ export default async function Referentiel({
 }) {
   const { onglet } = await params;
   if (!estOnglet(onglet)) notFound();
-  const { user, csrf } = await contextePage();
+  const { user, csrf, search } = await contextePage();
   const def = ONGLETS[onglet];
   const action = `/referentiels/${onglet}`;
 
@@ -278,7 +278,7 @@ export default async function Referentiel({
           extra={
             sub === "maintenance" ? (
               <>
-                <VueMaintenance csrf={csrf} />
+                <VueMaintenance csrf={csrf} search={search} />
                 <ScriptsApres srcs={["/js/maintenance.js"]} />
               </>
             ) : undefined

@@ -6,6 +6,12 @@ import {
   journalAdministration,
   listerSauvegardes,
 } from "@/modules/maintenance/server";
+import {
+  BlocImportCsv,
+  BlocParc,
+  ControleImport,
+  ControleParc,
+} from "@/modules/maintenance/vues-imports";
 import { prisma } from "@/server/db";
 import { dossierSauvegardes, dossierTeleversements } from "@/server/sauvegarde";
 
@@ -28,7 +34,7 @@ const DOMAINES: Record<string, [string, string, string]> = {
   import: ["Import", "bi-box-arrow-in-down", "badge-warning"],
 };
 
-export async function VueMaintenance({ csrf }: { csrf: string }) {
+export async function VueMaintenance({ csrf, search }: { csrf: string; search: URLSearchParams }) {
   const [sauvegardes, fichiers, journal, derniere] = await Promise.all([
     listerSauvegardes(),
     coherenceFichiers(),
@@ -374,6 +380,11 @@ export async function VueMaintenance({ csrf }: { csrf: string }) {
           ) : null}
         </div>
       </div>
+
+      <ControleImport csrf={csrf} search={search} />
+      <BlocImportCsv csrf={csrf} />
+      <BlocParc csrf={csrf} />
+      <ControleParc csrf={csrf} search={search} />
 
       <div className="card marge-haut-l">
         <div className="card-header">

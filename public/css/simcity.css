@@ -477,3 +477,11 @@ code.ref{font-family:var(--font-mono);font-size:.78rem;color:var(--text2);}
 .col-date{width:140px;} .col-domaine{width:130px;}
 .zone-danger{border-color:var(--danger);} .btn-danger-plein{background:var(--danger)!important;box-shadow:none!important;}
 .modale-danger{border:1px solid var(--danger);}
+.defilement-controle{max-height:420px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:1.5rem;}
+.defilement-manquantes{max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:1.5rem;}
+.carte-controle{border:1px solid var(--primary);}
+.alerte-purge{background:var(--danger-dim);border:1px solid var(--danger);border-radius:var(--radius-sm);padding:.75rem 1rem;font-size:.85rem;margin-bottom:1.25rem;}
+.alerte-purge .case-ligne{align-items:flex-start;}
+.grille-postes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.6rem;margin-bottom:1.25rem;}
+.poste{display:flex;gap:.5rem;align-items:flex-start;font-size:.85rem;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400;color:var(--text);}
+.poste input{margin-top:3px;} .imp-map-search{font-size:.83rem;padding:.4rem .6rem;}
