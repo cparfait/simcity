@@ -426,8 +426,15 @@ Points à vérifier :
    mis en page. Sur les 27 factures locales : écart détail ↔ total de 0 à 65 € (contre jusqu'à
    12 772 €), consommations trouvées sur 215 à 315 lignes par mois. Les petits écarts restants
    viennent probablement de frais portés au niveau du compte (hors blocs par ligne), à confirmer.
-3. Après mise à jour d'une installation existante : « Ré-analyser toutes les factures »
+3. **Ajouts demandés par la DSI, absents du PHP (1er/12/2026)** : bloc « Données à vérifier »
+   du tableau de bord (`src/modules/tableau/verifications.ts` : matériel rattaché à plusieurs
+   lignes, ligne et matériel attribués à deux personnes, ligne active sans utilisateur, notes
+   « à vérifier », SIM incomplète, ligne sans forfait, marque « Inconnu »), recalculé à chaque
+   visite. Le champ Nom des agents et des comptes admin interroge l'annuaire (la recherche AD
+   de la modale agent du PHP, perdue au premier portage). Compte de service LDAP saisi par son
+   seul nom (le domaine est ajouté) ; CA LDAPS lue dans `/certs` (fichier ou dossier).
+4. Après mise à jour d'une installation existante : « Ré-analyser toutes les factures »
    (onglet Factures) pour reconstruire le détail avec le nouveau parseur.
-4. **Non vérifiés ici** : envoi réel d'e-mails (pas de SMTP), connexion AD, image Docker (le
+5. **Non vérifiés ici** : envoi réel d'e-mails (pas de SMTP), connexion AD, image Docker (le
    build local échoue sur le proxy TLS de l'`apk`, à valider en CI), export SFR réel (testé sur
    un classeur synthétique).

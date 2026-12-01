@@ -4,7 +4,50 @@ import { statut } from "@/lib/libelles";
 import { statutDemande } from "@/modules/demandes/server";
 import { dateCourte } from "@/modules/demandes/vues";
 import { donneesTableau, type Graphique } from "@/modules/tableau/server";
+import { donneesAVerifier, type GroupeAVerifier } from "@/modules/tableau/verifications";
 import { contextePage } from "@/server/page";
+
+/** Bloc « Données à vérifier » : un volet repliable par type d'incohérence. */
+function DonneesAVerifier({ groupes }: { groupes: GroupeAVerifier[] }) {
+  const total = groupes.reduce((n, g) => n + g.total, 0);
+  return (
+    <div className="card verifier-tableau">
+      <div className="card-header entete-flex">
+        <span className="card-title">🔎 Données à vérifier ({total})</span>
+        <span className="muted petit">
+          Incohérences du référentiel, recalculées à chaque visite
+        </span>
+      </div>
+      {groupes.map((g) => (
+        <details key={g.cle} className="acc">
+          <summary>
+            {g.titre}
+            <span className="badge badge-warning">{g.total}</span>
+          </summary>
+          <div className="verifier-corps">
+            <p className="muted petit">{g.aide}</p>
+            <ul className="verifier-liste">
+              {g.elements.map((e) => (
+                <li key={`${e.lien}-${e.libelle}`}>
+                  <a href={e.lien} className="cell-link">
+                    {e.libelle}
+                  </a>
+                  {e.detail ? <span className="muted petit"> — {e.detail}</span> : null}
+                </li>
+              ))}
+            </ul>
+            {g.total > g.elements.length ? (
+              <p className="muted petit">
+                … et {g.total - g.elements.length} autre(s) : corrigez les premières, la liste se
+                met à jour.
+              </p>
+            ) : null}
+          </div>
+        </details>
+      ))}
+    </div>
+  );
+}
 
 export const metadata = { title: "Tableau de bord – SimCity" };
 
@@ -63,7 +106,7 @@ function LienAgent({ id, nom }: { id: number; nom: string }) {
 /** Tableau de bord (port de ?page=dashboard). */
 export default async function TableauDeBord() {
   await contextePage();
-  const d = await donneesTableau();
+  const [d, aVerifier] = await Promise.all([donneesTableau(), donneesAVerifier()]);
   const maintenant = Date.now();
   const alertes =
     d.lignesStock <= d.seuilSim ||
@@ -245,6 +288,8 @@ export default async function TableauDeBord() {
           </ul>
         </div>
       ) : null}
+
+      {aVerifier.length ? <DonneesAVerifier groupes={aVerifier} /> : null}
 
       {d.bons.length ? (
         <div className="card">
