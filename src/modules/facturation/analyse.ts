@@ -225,12 +225,27 @@ export function nomTrouveDans(
 
 // ── Parseur principal ──────────────────────────────────────────────────────
 
-export function analyserFacture(texte: string): FactureAnalysee {
+/**
+ * Analyse d'une facture. `texte` : sortie de `pdftotext -layout` (structure : blocs,
+ * utilisateur, forfait, montants des blocs). `brut` (facultatif) : sortie de `pdftotext -raw`.
+ * Sur les duplicatas SFR, la mise en page décale les colonnes : la durée et le volume d'une
+ * consommation remontent sur d'autres lignes que leur libellé, et le total HT de l'en-tête se
+ * colle à la colonne de remise (montant brut lu au lieu du net). Le mode brut garde chaque
+ * consommation et chaque total sur une seule ligne : quand il est fourni, il fait foi pour
+ * les consommations et pour les totaux de l'en-tête.
+ */
+export function analyserFacture(texte: string, brut?: string): FactureAnalysee {
   const header = analyserEnTete(texte);
+  if (brut) {
+    const t = totauxBruts(brut);
+    if (t.ht !== null) header.total_ht = t.ht;
+    if (t.ttc !== null) header.total_ttc = t.ttc;
+  }
   let lines: LigneFacture[] = [];
   let devices: MaterielFacture[] = [];
   if (header.invoice_type === "lines") {
     lines = fusionnerLignes(analyserLignes(texte));
+    if (brut) appliquerConsoBrutes(lines, consommationsBrutes(brut));
     // Le mois de consommation des blocs fait foi pour month_key.
     if (lines.length && lines[0].period_start) {
       header.period_start = lines[0].period_start;
@@ -625,4 +640,109 @@ export function analyserMateriels(texte: string): MaterielFacture[] {
   }
   vider(cur);
   return out;
+}
+
+// ── Mode brut (pdftotext -raw) ────────────────────────────────────────────
+
+/** Totaux HT / TTC de l'en-tête, une ligne chacun en mode brut. */
+export function totauxBruts(brut: string): { ht: number | null; ttc: number | null } {
+  const ht = /^Montant total HT\s+(-?[\d ]*\d,\d{2})\s*$/mu.exec(brut);
+  const ttc = /^Montant total TTC\s+(-?[\d ]*\d,\d{2})\s*$/mu.exec(brut);
+  return { ht: ht ? montant(ht[1]) : null, ttc: ttc ? montant(ttc[1]) : null };
+}
+
+/** Champs de consommation d'une ligne (ceux que le mode brut remplace). */
+const CHAMPS_CONSO = [
+  "calls_count",
+  "calls_seconds",
+  "sms_count",
+  "mms_count",
+  "data_ko",
+  "surtaxe_count",
+  "surtaxe_seconds",
+  "surtaxe_ht",
+  "intl_count",
+  "intl_seconds",
+  "intl_ht",
+  "hf_ht",
+] as const;
+type Conso = Pick<LigneFacture, (typeof CHAMPS_CONSO)[number]>;
+
+/**
+ * Consommations par numéro, lues en mode brut : « Appels France 1 00:00:27 »,
+ * « Data France 35 266674 Ko », « SMS nationaux 2 2 A l acte ». Mêmes rubriques et même
+ * ventilation que le mode mis en page ; les blocs d'un même numéro sont cumulés.
+ */
+export function consommationsBrutes(brut: string): Map<string, Conso> {
+  const out = new Map<string, Conso>();
+  const pos = brut.toLowerCase().indexOf("détail par compte client");
+  if (pos < 0) return out;
+  const blocs = brut.slice(pos).split(/^(?=Référence\s*:\s*\d{2}\.)/mu);
+  blocs.shift();
+  for (const bloc of blocs) {
+    const ref = /^Référence\s*:\s*((?:\d{2}\.){4}\d{2})/u.exec(bloc);
+    if (!ref) continue;
+    const phone = ref[1].replaceAll(".", "");
+    const r = analyserBloc(`Référence : ${ref[1]}\n`) as LigneFacture;
+    for (const k of CHAMPS_CONSO) r[k] = 0;
+    let hf = false;
+    for (const brute of bloc.split(LIGNES)) {
+      const ligne = brute.trim();
+      const bas = ligne.toLowerCase();
+      if (bas.includes("compris dans vos forfaits")) {
+        hf = false;
+        continue;
+      }
+      if (bas.includes("au-delà ou hors forfait")) {
+        hf = true;
+        continue;
+      }
+      if (bas.startsWith("total de vos consommations")) {
+        hf = false;
+        continue;
+      }
+      let c =
+        /^(\D.*?)\s+(\d+)\s+(\d{1,3}:\d{2}:\d{2})(?:\s+[\d,]+%)?(?:\s+(-?[\d ]*\d,\d{2}))?$/u.exec(
+          ligne,
+        );
+      if (c) {
+        ajouterConso(r, c[1].trim(), Number(c[2]), secondes(c[3]), 0, hf, montant(c[4]));
+        continue;
+      }
+      c = /^(\D.*?)\s+(\d+)\s+(\d[\d ]*?)\s?Ko(?:\s+[\d,]+%)?(?:\s+(-?[\d ]*\d,\d{2}))?$/u.exec(
+        ligne,
+      );
+      if (c) {
+        ajouterConso(
+          r,
+          c[1].trim(),
+          Number(c[2]),
+          0,
+          Number(c[3].replace(/\s+/g, "")),
+          hf,
+          montant(c[4]),
+        );
+        continue;
+      }
+      c =
+        /^(\D.*?)\s+(\d+)\s+\d+\s+A\s+l\W{0,2}acte(?:\s+[\d,]+%)?(?:\s+(-?[\d ]*\d,\d{2}))?$/u.exec(
+          ligne,
+        );
+      if (c) ajouterConso(r, c[1].trim(), Number(c[2]), 0, 0, hf, montant(c[3]));
+    }
+    const cumul = out.get(phone);
+    if (!cumul) {
+      out.set(phone, Object.fromEntries(CHAMPS_CONSO.map((k) => [k, r[k]])) as Conso);
+    } else for (const k of CHAMPS_CONSO) cumul[k] += r[k];
+  }
+  return out;
+}
+
+/** Remplace les consommations lues en mode mis en page par celles du mode brut. */
+function appliquerConsoBrutes(lignes: LigneFacture[], conso: Map<string, Conso>): void {
+  for (const l of lignes) {
+    const c = conso.get(l.phone_number);
+    if (!c) continue;
+    for (const k of CHAMPS_CONSO) l[k] = c[k];
+  }
 }

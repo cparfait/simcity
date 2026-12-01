@@ -45,10 +45,10 @@ export function cheminPdf(pdfPath: string | null): string | null {
  * Texte d'un PDF (pdftotext -layout), borné dans le temps : poppler peut boucler sur un
  * PDF malformé. stdout et stderr sont séparés (les avertissements ne polluent pas le texte).
  */
-export function extraireTexte(pdf: string): Promise<string> {
+export function extraireTexte(pdf: string, mode: "layout" | "raw" = "layout"): Promise<string> {
   const bin = process.env.SIMCITY_PDFTOTEXT || "pdftotext";
   return new Promise((resolve, reject) => {
-    const p = spawn(/* turbopackIgnore: true */ bin, ["-layout", "-enc", "UTF-8", pdf, "-"], {
+    const p = spawn(/* turbopackIgnore: true */ bin, [`-${mode}`, "-enc", "UTF-8", pdf, "-"], {
       windowsHide: true,
     });
     const out: Buffer[] = [];
@@ -84,6 +84,14 @@ export function extraireTexte(pdf: string): Promise<string> {
       } else resolve(texte);
     });
   });
+}
+
+/**
+ * Texte mis en page (structure) et texte brut (consommations, totaux) : voir analyserFacture.
+ */
+export async function analyserPdf(pdf: string): Promise<FactureAnalysee> {
+  const [mis, brut] = await Promise.all([extraireTexte(pdf, "layout"), extraireTexte(pdf, "raw")]);
+  return analyserFacture(mis, brut);
 }
 
 const n2 = (v: number) => Math.round(v * 100) / 100;
@@ -146,7 +154,7 @@ async function importerUn(octets: Uint8Array, nom: string, auteur: string): Prom
   await writeFile(tmp, octets);
   let a: FactureAnalysee;
   try {
-    a = analyserFacture(await extraireTexte(tmp));
+    a = await analyserPdf(tmp);
   } finally {
     await rm(tmp, { force: true });
   }
@@ -290,7 +298,7 @@ export async function reanalyser(user: CurrentUser): Promise<{ ok: number; erreu
     }
     let a: FactureAnalysee;
     try {
-      a = analyserFacture(await extraireTexte(pdf));
+      a = await analyserPdf(pdf);
     } catch (e) {
       erreurs.push(`${f.invoiceNumber} : ${e instanceof Error ? e.message : String(e)}`);
       continue;

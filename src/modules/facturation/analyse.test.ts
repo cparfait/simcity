@@ -7,6 +7,7 @@ import {
   analyserBloc,
   analyserFacture,
   analyserMateriels,
+  consommationsBrutes,
   dateFacture,
   fusionnerLignes,
   type LigneFacture,
@@ -14,6 +15,7 @@ import {
   memesNoms,
   nomTrouveDans,
   normaliserNom,
+  totauxBruts,
 } from "@/modules/facturation/analyse";
 
 const texte = readFileSync(
@@ -153,5 +155,54 @@ describe("9T et rubriques", () => {
     expect(r?.intl_count).toBe(4);
     expect(r?.intl_ht).toBeCloseTo(3.5);
     expect(r?.hf_ht).toBeCloseTo(3.5);
+  });
+});
+
+// Mode brut (pdftotext -raw) : chaque consommation et chaque total sur une seule ligne.
+const brut = [
+  "Montant total HT 22,00",
+  "Montant total TVA (20,0%) 4,40",
+  "Montant total TTC 26,40",
+  "Votre détail par compte client",
+  "Référence : 06.11.22.33.44",
+  "Utilisateur : M. DURAND Paul",
+  "Vos consommations facturées du 01/05/2026 au 31/05/2026",
+  "Compris dans vos forfaits",
+  "Forfait Mobile 5G Eco 1Go",
+  "Appels France 1 00:00:27",
+  "Data France 35 266674 Ko",
+  "SMS nationaux 2 2 A l acte",
+  "Au-delà ou hors forfait",
+  "Appels internationaux Zone 2 4 00:12:00 20,00% 3,50",
+  "Total de vos consommations 3,50",
+  "Référence : 06.55.66.77.88",
+  "Compris dans vos forfaits",
+  "Data France 3 1 024 Ko",
+].join("\n");
+
+describe("mode brut", () => {
+  it("lit les totaux nets de l'en-tête", () => {
+    expect(totauxBruts(brut)).toEqual({ ht: 22, ttc: 26.4 });
+  });
+  it("lit chaque consommation sur sa ligne", () => {
+    const c = consommationsBrutes(brut);
+    const a = c.get("0611223344");
+    expect(a?.calls_count).toBe(1);
+    expect(a?.calls_seconds).toBe(27);
+    expect(a?.data_ko).toBe(266674);
+    expect(a?.sms_count).toBe(2);
+    expect(a?.intl_count).toBe(4);
+    expect(a?.intl_ht).toBeCloseTo(3.5);
+    expect(a?.hf_ht).toBeCloseTo(3.5);
+    expect(c.get("0655667788")?.data_ko).toBe(1024);
+  });
+  it("fait foi sur la structure mise en page", () => {
+    const f = analyserFacture(texte, brut);
+    expect(f.header.total_ht).toBe(22);
+    expect(f.header.total_ttc).toBeCloseTo(26.4);
+    const l1 = f.lines.find((l) => l.phone_number === "0611223344");
+    expect(l1?.calls_count).toBe(1);
+    expect(l1?.sfr_user).toBe("M. DURAND Paul"); // structure toujours lue en mode mis en page
+    expect(l1?.plan_name).toBe("Forfait Mobile 5G Eco 1Go");
   });
 });

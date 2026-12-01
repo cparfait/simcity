@@ -407,14 +407,17 @@ imports CSV et SFR), API chatIA. `pnpm lint`, `pnpm typecheck`, `pnpm test` (62 
 Points à vérifier :
 
 1. **Comparaison côte à côte** des deux applications sur un même jeu de données (les cases `[~]`).
-2. **Facturation, total des factures** : « Montant total HT » de l'en-tête est lu comme en PHP
-   (même expression) ; sur les factures réelles il vaut le montant **avant remise**, d'où un
-   « écart » dans la colonne Contrôle de l'onglet Factures. Comportement identique à l'ancienne
-   application, à confirmer.
-3. **Facturation, consommations** : sur les factures réelles, environ 10 lignes sur 350 seulement
-   ont des appels détectés (324 lignes « sans consommation »). Le parseur applique les mêmes
-   expressions que le PHP ; à comparer avec l'ancienne application sur une même facture avant de
-   conclure (mise en page des duplicatas).
+2. **Facturation, écart volontaire avec le PHP (1er/12/2026)** : sur les duplicatas SFR,
+   `pdftotext -layout` décale les colonnes. Le PHP (et le premier portage, identique) lisait
+   le total HT **avant remise** dans l'en-tête et ne trouvait les consommations que sur une
+   dizaine de lignes sur 350 (324 lignes « sans consommation », à tort). Le parseur lit
+   désormais aussi `pdftotext -raw`, qui fait foi pour les consommations et les totaux de
+   l'en-tête ; la structure (blocs, utilisateur, forfait, montants des blocs) reste lue en mode
+   mis en page. Sur les 27 factures locales : écart détail ↔ total de 0 à 65 € (contre jusqu'à
+   12 772 €), consommations trouvées sur 215 à 315 lignes par mois. Les petits écarts restants
+   viennent probablement de frais portés au niveau du compte (hors blocs par ligne), à confirmer.
+3. Après mise à jour d'une installation existante : « Ré-analyser toutes les factures »
+   (onglet Factures) pour reconstruire le détail avec le nouveau parseur.
 4. **Non vérifiés ici** : envoi réel d'e-mails (pas de SMTP), connexion AD, image Docker (le
    build local échoue sur le proxy TLS de l'`apk`, à valider en CI), export SFR réel (testé sur
    un classeur synthétique).
