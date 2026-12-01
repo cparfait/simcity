@@ -140,4 +140,120 @@
   }
   dMail.addEventListener('blur', verifierExistantes);
   if (dMail.value.trim()) verifierExistantes();
+  // ── Parcours en étapes (écart voulu : formulaire repensé pour le poste de travail) ──
+  // Sans script, les sections restent les unes sous les autres et le navigateur valide
+  // l'ensemble à l'envoi. Avec, une section à la fois, validée avant de passer à la suivante.
+  var etapes = Array.prototype.slice.call(form.querySelectorAll('section.etape'));
+  var nav = form.querySelector('nav.etapes'), barre = form.querySelector('.etapes-nav');
+  if (!etapes.length || !nav || !barre) return;
+  var pastilles = Array.prototype.slice.call(nav.querySelectorAll('[data-action=aller-etape]'));
+  var compteur = nav.querySelector('.etape-compteur');
+  var bPrec = barre.querySelector('[data-action=etape-precedente]');
+  var bSuiv = barre.querySelector('[data-action=etape-suivante]');
+  var derniere = etapes.length - 1, courante = 0, atteinte = 0;
+  form.classList.add('etapes-actives');
+  form.noValidate = true; // validation faite étape par étape, champs masqués compris
+  nav.hidden = false; barre.hidden = false;
+
+  function invalides(i) {
+    return Array.prototype.filter.call(etapes[i].querySelectorAll('input,select,textarea'), function (c) {
+      return !c.disabled && c.type !== 'hidden' && c.name !== 'website' && !c.checkValidity();
+    });
+  }
+  function valider(i) {
+    var inv = invalides(i);
+    if (!inv.length) return true;
+    afficher(i, false);
+    inv[0].focus(); inv[0].reportValidity();
+    return false;
+  }
+  function afficher(i, focaliser) {
+    courante = Math.max(0, Math.min(derniere, i));
+    if (courante > atteinte) atteinte = courante;
+    etapes.forEach(function (s, k) { s.classList.toggle('active', k === courante); });
+    pastilles.forEach(function (b, k) {
+      b.classList.toggle('active', k === courante);
+      b.classList.toggle('fait', k < atteinte && k !== courante && !invalides(k).length);
+      if (k === courante) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    var lib = pastilles[courante] ? pastilles[courante].querySelector('.lib').textContent : '';
+    compteur.textContent = 'Étape ' + (courante + 1) + ' sur ' + etapes.length + ' — ' + lib;
+    bPrec.style.visibility = courante === 0 ? 'hidden' : 'visible';
+    bSuiv.style.display = courante === derniere ? 'none' : '';
+    if (courante === derniere) recapituler();
+    if (focaliser) {
+      var titre = etapes[courante].querySelector('h3');
+      if (titre) titre.focus({ preventScroll: true });
+      var carte = form.closest('.card') || form;
+      if (carte.getBoundingClientRect().top < 0) carte.scrollIntoView({ block: 'start' });
+    }
+  }
+  // Aller plus loin exige que chaque étape franchie soit valide ; revenir en arrière, jamais.
+  function aller(j) {
+    if (j <= courante) { afficher(j, true); return; }
+    for (var k = courante; k < j; k++) if (!valider(k)) return;
+    afficher(j, true);
+  }
+
+  // ── Récapitulatif ──
+  function valeur(nom) {
+    var c = form.elements[nom];
+    return c ? String(c.value || '').trim() : '';
+  }
+  function ligne(dt, dd) {
+    return '<dt>' + esc(dt) + '</dt><dd>' + (dd ? esc(dd) : '<span class="vide">—</span>') + '</dd>';
+  }
+  function bloc(titre, i, corps, large) {
+    return '<div class="recap-bloc' + (large ? ' recap-large' : '') + '"><div class="recap-tete"><span>' + esc(titre) +
+      '</span><button type="button" class="lien-modifier" data-action="aller-etape" data-etape="' + i + '">✏️ Modifier</button></div>' + corps + '</div>';
+  }
+  function recapituler() {
+    var svc = form.elements.service_id;
+    var service = svc && svc.selectedIndex > 0 ? svc.options[svc.selectedIndex].text : '';
+    var remplAgent = valeur('replace_agent') !== '', remplTel = valeur('replace_device') !== '';
+    $('recap').innerHTML =
+      bloc('Demandeur', 0, '<dl class="dl">' + ligne('Nom', valeur('requester_name')) + ligne('E-mail', valeur('requester_email')) + '</dl>') +
+      bloc('Bénéficiaire', 1, '<dl class="dl">' + ligne('Service', service) +
+        ligne('Nom', (valeur('agent_first_name') + ' ' + valeur('agent_last_name')).trim()) +
+        ligne('Fonction', valeur('agent_fonction')) + ligne('E-mail', valeur('agent_email')) + '</dl>') +
+      bloc('Besoin', 2, '<dl class="dl">' +
+        ligne('Type de demande', remplTel ? 'Renouvellement' : 'Attribution') +
+        ligne('Remplacement d\'un agent', remplAgent ? 'Oui' + (valeur('replaced_agent_name') ? ' — ' + valeur('replaced_agent_name') : '') : 'Non') +
+        ligne('Remplacement du téléphone', remplTel ? 'Oui — ' + (valeur('replace_motif') || 'motif à préciser') : 'Non') + '</dl>') +
+      bloc('Justification', 3, '<div class="recap-texte">' + esc(valeur('motivation')) + '</div>', true);
+  }
+
+  form.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-action]') : null;
+    if (!b || !form.contains(b)) return;
+    var a = b.getAttribute('data-action');
+    if (a === 'etape-suivante') aller(courante + 1);
+    else if (a === 'etape-precedente') aller(courante - 1);
+    else if (a === 'aller-etape') aller(+b.getAttribute('data-etape'));
+  });
+  // Entrée dans un champ : étape suivante plutôt qu'un envoi prématuré.
+  form.addEventListener('keydown', function (ev) {
+    var c = ev.target;
+    if (ev.key !== 'Enter' || courante === derniere || c.tagName !== 'INPUT' || c.type === 'submit' || c.type === 'button') return;
+    ev.preventDefault();
+    aller(courante + 1);
+  });
+  form.addEventListener('submit', function (ev) {
+    for (var k = 0; k < etapes.length; k++) {
+      if (!valider(k)) { ev.preventDefault(); return; }
+    }
+    var envoi = form.querySelector('button[type=submit]');
+    // Différé : le bouton reste actif le temps que le navigateur prenne l'envoi en compte.
+    setTimeout(function () { envoi.disabled = true; envoi.textContent = '⏳ Envoi en cours…'; }, 0);
+  });
+
+  // Départ : après un refus du serveur, sur la première étape incomplète (sinon le récapitulatif).
+  if ($('erreur-serveur')) {
+    atteinte = derniere;
+    var premiere = derniere;
+    for (var k = 0; k < derniere; k++) if (invalides(k).length) { premiere = k; break; }
+    afficher(premiere, false);
+  } else {
+    afficher(0, false);
+  }
 })();

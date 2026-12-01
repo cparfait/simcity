@@ -490,3 +490,63 @@ code.ref{font-family:var(--font-mono);font-size:.78rem;color:var(--text2);}
 .nouvelle-cle p{margin:.35rem 0 .6rem;}
 .encart-api{margin:0 1.5rem 1.5rem;padding:.85rem 1rem;background:var(--bg3);border-radius:var(--radius-sm);font-size:.84rem;color:var(--text2);line-height:1.6;}
 .case-ligne input[type=checkbox]{width:15px;height:15px;flex-shrink:0;accent-color:var(--primary);margin:0;} .form-group .case-ligne{display:flex;}
+/* Formulaire public de demande en étapes, pensé pour le poste de travail (écart voulu,
+   docs/PORTAGE.md § 9) : colonne élargie, progression, grilles à deux colonnes. */
+.page-demande .wrap:has(.card-demande){max-width:980px;}
+.page-demande .card.card-demande{padding:2rem 2.5rem;}
+.page-demande .etapes[hidden],.page-demande .etapes-nav[hidden]{display:none;}
+.page-demande .etapes{margin:0 0 1.75rem;}
+.page-demande .etapes ol{list-style:none;margin:0;padding:0;display:flex;gap:.5rem;counter-reset:none;}
+.page-demande .etapes li{flex:1;min-width:0;position:relative;}
+.page-demande .etapes li+li::before{content:"";position:absolute;top:17px;right:calc(50% + 22px);width:calc(100% - 36px);height:2px;background:var(--border);}
+.page-demande .etapes li:has(.fait)+li::before,.page-demande .etapes li:has(.fait)+li:has(.active)::before{background:var(--primary);}
+.page-demande .etapes button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:.4rem;width:100%;cursor:pointer;padding:0 .25rem;text-align:center;}
+.page-demande .etapes .num{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.92rem;background:#fff;border:2px solid var(--border-strong);color:var(--text-muted);transition:background-color .15s,border-color .15s,color .15s;position:relative;z-index:1;}
+.page-demande .etapes .lib{font-size:.8rem;font-weight:600;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.page-demande .etapes button:hover .num{border-color:var(--primary);}
+.page-demande .etapes button:focus-visible .num{box-shadow:0 0 0 3px var(--primary-glow);}
+.page-demande .etapes button.fait .num{background:var(--primary-dim);border-color:var(--primary);color:var(--primary);font-size:0;}
+.page-demande .etapes button.fait .num::after{content:"✓";font-size:1rem;}
+.page-demande .etapes button.active .num{background:var(--primary);border-color:var(--primary);color:#fff;}
+.page-demande .etapes button.active .lib{color:var(--text-strong);}
+.page-demande .etape-compteur{display:none;margin:.75rem 0 0;font-size:.85rem;font-weight:600;color:var(--text-muted);text-align:center;}
+.page-demande .etape{border:none;}
+.page-demande .etape+.etape{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);}
+.page-demande .etape h3{display:flex;align-items:center;gap:.6rem;font-size:1.1rem;font-weight:700;color:var(--text-strong);margin:0 0 .25rem;outline:none;}
+.page-demande .etape-num{width:26px;height:26px;border-radius:8px;background:var(--primary-dim);color:var(--primary);font-size:.85rem;display:inline-flex;align-items:center;justify-content:center;}
+.page-demande .etape-aide{color:var(--text-muted);font-size:.88rem;margin:0 0 .5rem;}
+.page-demande .grille-2{display:grid;grid-template-columns:1fr 1fr;gap:0 1.25rem;align-items:start;}
+.page-demande .grille-justif{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1.25rem;align-items:start;}
+.page-demande .grille-justif .nota{margin-top:2.5rem;}
+.page-demande fieldset.question{border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem 1.1rem;margin:1rem 0 0;min-width:0;}
+.page-demande fieldset.question legend{font-size:.74rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;padding:0 .35rem;}
+.page-demande fieldset.question:has(input[value="1"]:checked){border-color:var(--primary-soft);}
+.page-demande .etapes-nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid var(--border);}
+.page-demande .etapes-nav .btn-soft{padding:.7rem 1.4rem;font-size:.95rem;}
+/* Mode étapes (demande.js) : une section à la fois. */
+.page-demande .etapes-actives .etape{display:none;}
+.page-demande .etapes-actives .etape.active{display:block;}
+.page-demande .etapes-actives .etape+.etape{margin-top:0;padding-top:0;border-top:none;}
+.page-demande form:not(.etapes-actives) .etape-recap>:not(.btn-envoyer){display:none;}
+.page-demande .recap{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem;}
+.page-demande .recap-bloc{border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1.1rem;background:#fff;min-width:0;}
+.page-demande .recap-large{grid-column:1/-1;}
+.page-demande .recap-tete{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--text-muted);margin-bottom:.6rem;}
+.page-demande .lien-modifier{background:none;border:none;padding:.15rem .3rem;font:inherit;font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--primary);cursor:pointer;border-radius:6px;}
+.page-demande .lien-modifier:hover{background:var(--primary-dim);}
+.page-demande .recap .dl{grid-template-columns:150px 1fr;}
+.page-demande .recap .dl dd{overflow-wrap:anywhere;}
+.page-demande .recap .vide{color:var(--text-light);}
+.page-demande .recap-texte{white-space:pre-line;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere;}
+.page-demande .etape-recap .btn-envoyer{margin-top:1.5rem;}
+.page-demande .btn-envoyer:disabled{opacity:.7;cursor:wait;}
+@media(max-width:760px){
+  .page-demande .card.card-demande{padding:1.5rem 1.25rem;}
+  .page-demande .grille-2,.page-demande .grille-justif,.page-demande .recap{grid-template-columns:1fr;}
+  .page-demande .grille-justif .nota{margin-top:0;}
+  .page-demande .etapes .lib{display:none;}
+  .page-demande .etape-compteur{display:block;}
+  .page-demande .etapes .num{width:32px;height:32px;}
+  .page-demande .etapes li+li::before{top:15px;right:calc(50% + 18px);width:calc(100% - 28px);}
+}
+@media(max-width:520px){.page-demande .recap .dl{grid-template-columns:1fr;}}

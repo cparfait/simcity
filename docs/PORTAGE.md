@@ -361,6 +361,13 @@ Constatés pendant le portage (corrections volontaires d'anomalies de l'applicat
   boutons qu'il ne peut pas utiliser (ajout, modification des autres comptes).
 - Recherche d'agent : « Prénom Nom » et « Nom Prénom » trouvés mot par mot, sans tenir compte
   de la casse.
+- Formulaire public de demande (`/demande`), repensé à la demande pour le poste de travail :
+  colonne élargie (980 px), parcours en cinq étapes (demandeur → bénéficiaire → besoin →
+  justification → récapitulatif et envoi) avec indicateur de progression, validation de chaque
+  étape avant la suivante, retour en arrière sans perte de saisie et récapitulatif modifiable
+  bloc par bloc ; après un refus du serveur, reprise sur la première étape incomplète. Mêmes
+  champs, mêmes règles et même route POST ; sans JavaScript, les étapes s'affichent les unes
+  sous les autres. Reste utilisable sur mobile (une colonne, compteur « Étape n sur 5 »).
 
 - Bons et fiche agent : la page de signature est `/signer/<jeton>` (au lieu de
   `index.php?page=sign&token=`), le bon imprimable `/bon?bon_id=` ; le QR code est un SVG produit
