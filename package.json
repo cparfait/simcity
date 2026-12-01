@@ -24,7 +24,7 @@
     "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.2",
     "better-auth": "^1.7.5",
-    "ldapts": "^8.0.8",
+    "ldapts": "^9.3.6",
     "next": "^16.3.8",
     "nodemailer": "^10.0.14",
     "qrcode": "1.5.4",
