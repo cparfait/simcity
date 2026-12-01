@@ -80,13 +80,15 @@ services:
       # et transmet X-Forwarded-Proto ; "true" seulement pour un accès en clair.
       ALLOW_INSECURE_COOKIES: ${ALLOW_INSECURE_COOKIES:-}
       # LDAP_* / MAIL_* : facultatives. Définies, elles priment sur Référentiels →
-      # Paramètres et y verrouillent le champ. CA interne : LDAP_CA_CERT=/certs/<fichier>.
+      # Paramètres et y verrouillent le champ. CA interne : /certs par défaut.
       LDAP_ENABLED: ${LDAP_ENABLED:-}
       LDAP_SERVER: ${LDAP_SERVER:-}
       LDAP_PORT: ${LDAP_PORT:-}
       LDAP_USE_SSL: ${LDAP_USE_SSL:-}
       LDAP_VALIDATE_CERT: ${LDAP_VALIDATE_CERT:-}
-      LDAP_CA_CERT: ${LDAP_CA_CERT:-}
+      # Autorité interne : ce chemin dépend du montage /certs ci-dessous, pas du réglage
+      # en base. Un dossier charge tous ses certificats (racine + intermédiaires).
+      LDAP_CA_CERT: ${LDAP_CA_CERT:-/certs}
       LDAP_DOMAIN: ${LDAP_DOMAIN:-}
       LDAP_BASE_DN: ${LDAP_BASE_DN:-}
       LDAP_REQUIRED_GROUP: ${LDAP_REQUIRED_GROUP:-}

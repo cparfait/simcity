@@ -92,12 +92,12 @@ Obligatoires (le déploiement échoue avec un message clair s'il en manque une) 
 
 Facultatives :
 
-| Variable                                      | Rôle                                                                                                                                                            |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ADMIN_INITIAL_PASSWORD`                      | Mot de passe du compte `admin` à sa création ; sinon affiché une fois dans les journaux du conteneur `simcity`                                                  |
-| `BACKUP_RETENTION` / `BACKUP_FILES_RETENTION` | Sauvegardes de la base (7) et archives de fichiers (3) conservées                                                                                               |
-| `ALLOW_INSECURE_COOKIES`                      | `true` seulement pour un accès en HTTP clair ; vide derrière NPM en HTTPS                                                                                       |
-| `LDAP_*` / `MAIL_*`                           | De préférence dans Référentiels et Paramètres → Paramètres. Définies dans la pile, elles priment et verrouillent le champ. CA : `LDAP_CA_CERT=/certs/<fichier>` |
+| Variable                                      | Rôle                                                                                                                                                                                                                  |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ADMIN_INITIAL_PASSWORD`                      | Mot de passe du compte `admin` à sa création ; sinon affiché une fois dans les journaux du conteneur `simcity`                                                                                                        |
+| `BACKUP_RETENTION` / `BACKUP_FILES_RETENTION` | Sauvegardes de la base (7) et archives de fichiers (3) conservées                                                                                                                                                     |
+| `ALLOW_INSECURE_COOKIES`                      | `true` seulement pour un accès en HTTP clair ; vide derrière NPM en HTTPS                                                                                                                                             |
+| `LDAP_*` / `MAIL_*`                           | De préférence dans Référentiels et Paramètres → Paramètres. Définies dans la pile, elles priment et verrouillent le champ. `LDAP_CA_CERT` vaut `/certs` par défaut : tous les certificats du dossier de la CA interne |
 
 ### Nginx Proxy Manager
 

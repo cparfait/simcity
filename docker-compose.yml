@@ -42,7 +42,9 @@ services:
       LDAP_PORT: ${LDAP_PORT:-}
       LDAP_USE_SSL: ${LDAP_USE_SSL:-}
       LDAP_VALIDATE_CERT: ${LDAP_VALIDATE_CERT:-}
-      LDAP_CA_CERT: ${LDAP_CA_CERT:-}
+      # Autorité interne : ce chemin dépend du montage /certs ci-dessous, pas du réglage
+      # en base. Un dossier charge tous ses certificats (racine + intermédiaires).
+      LDAP_CA_CERT: ${LDAP_CA_CERT:-/certs}
       LDAP_DOMAIN: ${LDAP_DOMAIN:-}
       LDAP_BASE_DN: ${LDAP_BASE_DN:-}
       LDAP_REQUIRED_GROUP: ${LDAP_REQUIRED_GROUP:-}
