@@ -19,6 +19,8 @@ export type Champ =
       placeholder?: string;
       aide?: string;
       autocomplete?: string;
+      /** Suggestions de l'annuaire (AD + agents) qui pré-remplissent le formulaire. */
+      annuaire?: boolean;
     }
   | {
       type: "textarea";
@@ -208,8 +210,16 @@ function ChampFormulaire({ champ, act }: { champ: Champ; act: "add" | "edit" }) 
   }
   const requis = champ.requis || (champ.requisAjout && act === "add");
   return (
-    <div className={classe}>
-      <label htmlFor={id}>{champ.libelle}</label>
+    <div className={`${classe}${champ.annuaire ? " champ-annuaire" : ""}`}>
+      <label htmlFor={id}>
+        {champ.libelle}
+        {champ.annuaire ? (
+          <span className="label-normal muted" title="Recherche dans l'annuaire (AD) en tapant">
+            {" "}
+            <i className="bi bi-search" />
+          </span>
+        ) : null}
+      </label>
       <input
         type={champ.type}
         name={champ.nom}
@@ -217,7 +227,9 @@ function ChampFormulaire({ champ, act }: { champ: Champ; act: "add" | "edit" }) 
         required={requis}
         placeholder={champ.placeholder}
         autoComplete={champ.autocomplete ?? (champ.type === "password" ? "new-password" : "off")}
+        data-annuaire={champ.annuaire ? "1" : undefined}
       />
+      {champ.annuaire ? <div className="adp-box" /> : null}
       {champ.aide ? <small className="aide-champ">{champ.aide}</small> : null}
     </div>
   );

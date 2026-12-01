@@ -36,6 +36,7 @@ export async function GET(req: Request) {
       name: nom,
       email,
       fonction: p.title,
+      login: p.login,
       source: "ad",
       in_tool: Boolean(agent),
     });

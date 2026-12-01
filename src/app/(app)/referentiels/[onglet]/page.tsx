@@ -165,7 +165,7 @@ function champs(
       ];
     case "admins": {
       const base: Champ[] = [
-        { type: "text", nom: "last_name", libelle: "Nom *" },
+        { type: "text", nom: "last_name", libelle: "Nom *", annuaire: true },
         { type: "text", nom: "first_name", libelle: "Prénom *" },
         { type: "email", nom: "email", libelle: "Adresse e-mail", pleine: true },
         { type: "text", nom: "username", libelle: "Identifiant (login) *", requis: true },

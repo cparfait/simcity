@@ -271,4 +271,59 @@
   document.addEventListener('click', function (ev) {
     if (ev.target.closest('#qa-save')) enregistrerQa();
   });
+  // Champs Nom reliés à l'annuaire (data-annuaire) : suggestions AD + agents, et le choix
+  // pré-remplit nom, prénom, e-mail, fonction et identifiant du formulaire.
+  function echapper(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function remplir(form, nom, valeur) {
+    var el = form && form.querySelector('[name="' + nom + '"]');
+    if (el && valeur) el.value = valeur;
+  }
+  document.addEventListener('input', function (ev) {
+    var inp = ev.target;
+    if (!inp.matches || !inp.matches('input[data-annuaire]')) return;
+    var boite = inp.parentElement.querySelector('.adp-box');
+    var q = inp.value.trim();
+    clearTimeout(inp._annuaire);
+    if (!boite) return;
+    if (q.length < 2) { boite.style.display = 'none'; return; }
+    inp._annuaire = setTimeout(function () {
+      fetch('/api/annuaire?q=' + encodeURIComponent(q), { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (items) {
+          if (inp.value.trim() !== q) return;
+          if (!Array.isArray(items) || !items.length) { boite.style.display = 'none'; return; }
+          boite.innerHTML = items.map(function (p, i) {
+            return '<div class="adp-item" data-i="' + i + '"><strong>' + echapper(p.name) + '</strong>' +
+              (p.source === 'ad' ? ' <span class="txt-info petit">AD</span>' : '') +
+              '<br><span class="muted petit">' + echapper([p.fonction, p.email].filter(Boolean).join(' · ')) + '</span></div>';
+          }).join('');
+          boite.style.display = 'block';
+          boite.querySelectorAll('.adp-item').forEach(function (el) {
+            el.addEventListener('mousedown', function (e) {
+              e.preventDefault();
+              var p = items[+el.getAttribute('data-i')];
+              var form = inp.form;
+              inp.value = p.last_name || inp.value;
+              remplir(form, 'first_name', p.first_name);
+              remplir(form, 'email', p.email);
+              remplir(form, 'fonction', p.fonction);
+              var login = form && form.querySelector('[name="username"]');
+              if (login && !login.value && p.login) login.value = p.login;
+              boite.style.display = 'none';
+            });
+          });
+        })
+        .catch(function () { boite.style.display = 'none'; });
+    }, 250);
+  });
+  document.addEventListener('focusout', function (ev) {
+    var inp = ev.target;
+    if (!inp.matches || !inp.matches('input[data-annuaire]')) return;
+    var boite = inp.parentElement.querySelector('.adp-box');
+    if (boite) setTimeout(function () { boite.style.display = 'none'; }, 150);
+  });
 })();

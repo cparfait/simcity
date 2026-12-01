@@ -33,7 +33,7 @@ export default async function Utilisateurs({
   ]);
   const action = archives ? "/utilisateurs?arch=1" : "/utilisateurs";
   const champs: Champ[] = [
-    { type: "text", nom: "last_name", libelle: "Nom *", requis: true },
+    { type: "text", nom: "last_name", libelle: "Nom *", requis: true, annuaire: true },
     { type: "text", nom: "first_name", libelle: "Prénom *", requis: true },
     {
       type: "text",

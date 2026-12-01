@@ -143,6 +143,8 @@ a{color:inherit;text-decoration:none} a:hover{color:var(--primary)}
 
 /* ── Ajouts simcity-next ───────────────────────────────────────
    Styles posés en ligne dans index.php, sortis en classes. */
+/* Suggestions de l'annuaire sous un champ Nom (data-annuaire). */
+.champ-annuaire{position:relative;}
 .nav-badge{margin-left:auto;background:var(--primary);color:#fff;font-size:.68rem;font-weight:700;border-radius:999px;padding:.1rem .5rem;}
 .flashes{padding:1rem 2rem 0;}
 .flash{display:flex;align-items:center;gap:.6rem;padding:.85rem 1rem;border-radius:var(--radius);margin-bottom:1rem;box-shadow:var(--shadow);border:1px solid transparent;border-left-width:4px;}
