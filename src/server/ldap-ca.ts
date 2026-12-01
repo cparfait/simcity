@@ -58,13 +58,29 @@ function fichiersDe(chemin: string): string[] {
     .filter((f) => statSync(f).isFile());
 }
 
+/**
+ * Chemins essayés pour un réglage saisi à la main : tel quel, puis rattaché à la racine
+ * (« certs/ca.pem »), puis le même nom dans le dossier monté (chemin de l'hôte
+ * « /home/…/ca_chatillon/ca.pem »), enfin le dossier monté lui-même.
+ */
+export function cheminsCandidats(demande: string, dossierDefaut = DOSSIER_CA_DEFAUT): string[] {
+  const nom = path.posix.basename(demande.replaceAll("\\", "/"));
+  const liste = [demande];
+  if (!path.posix.isAbsolute(demande)) liste.push(`/${demande}`);
+  if (nom) liste.push(path.posix.join(dossierDefaut, nom));
+  if (!EXTENSIONS.has(path.extname(nom).toLowerCase())) liste.push(dossierDefaut);
+  return [...new Set(liste)];
+}
+
 export function chargerCa(
   reglage: string | undefined,
   dossierDefaut = DOSSIER_CA_DEFAUT,
 ): ChargementCa {
   const demande = (reglage ?? "").trim();
-  const chemin = demande || dossierDefaut;
-  if (!existsSync(chemin)) {
+  const chemin = demande
+    ? cheminsCandidats(demande, dossierDefaut).find(existsSync)
+    : dossierDefaut;
+  if (!chemin || !existsSync(chemin)) {
     return {
       certificats: [],
       fichiers: [],

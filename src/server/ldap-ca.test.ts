@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { certificatsDuFichier, chargerCa, expliquerErreurTls, listeCa } from "@/server/ldap-ca";
+import {
+  certificatsDuFichier,
+  chargerCa,
+  cheminsCandidats,
+  expliquerErreurTls,
+  listeCa,
+} from "@/server/ldap-ca";
 
 const dossier = path.join(process.cwd(), "tests/fixtures/ca");
 
@@ -31,6 +37,17 @@ describe("certificats de la CA interne", () => {
     const absent = chargerCa("", path.join(dossier, "absent"));
     expect(absent.erreur).toBeNull();
     expect(absent.certificats).toHaveLength(0);
+  });
+
+  it("retrouve un chemin relatif ou de l'hôte dans le dossier monté", () => {
+    expect(cheminsCandidats("certs/ca.pem", "/certs")).toEqual(["certs/ca.pem", "/certs/ca.pem"]);
+    expect(cheminsCandidats("/home/sysadmin/docker/ca_chatillon/ca.pem", "/certs")).toContain(
+      "/certs/ca.pem",
+    );
+    expect(cheminsCandidats("/home/sysadmin/docker/ca_chatillon", "/certs")).toContain("/certs");
+    expect(
+      chargerCa("/hote/inconnu/racine.pem", dossier).fichiers.map((f) => path.basename(f)),
+    ).toEqual(["racine.pem"]);
   });
 
   it("signale un chemin de l'hôte", () => {
