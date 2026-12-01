@@ -1,0 +1,150 @@
+# SimCity — stack de production auto-hébergée (même socle que sentinelle-next) :
+#   - app  : Next.js (standalone) + Prisma
+#   - db   : PostgreSQL 18
+#   - cron : une ligne de crontab par tâche planifiée (POST /api/cron/<tâche>)
+# Pas de reverse proxy dans la stack : l'app est publiée en HTTP sur 127.0.0.1:3000,
+# à placer derrière un proxy TLS externe. Le proxy NE DOIT PAS exposer /api/cron/.
+#
+# Démarrage  : docker compose up -d --build
+# Journaux   : docker compose logs -f app   |   docker compose logs -f cron
+# Migrations : appliquées automatiquement au démarrage (docker-entrypoint.sh)
+# Compte initial « admin » : mot de passe dans les journaux de l'app au premier
+# démarrage (ou ADMIN_INITIAL_PASSWORD).
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TZ: Europe/Paris
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${APP_URL}
+      TRUSTED_ORIGINS: ${APP_URL}
+      CRON_SECRET: ${CRON_SECRET}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
+      BACKUP_RETENTION: ${BACKUP_RETENTION:-7}
+      BACKUP_FILES_RETENTION: ${BACKUP_FILES_RETENTION:-3}
+      # LDAP_* / MAIL_* : facultatives. Définies, elles priment sur Référentiels →
+      # Paramètres et y verrouillent le champ (voir .env.example).
+      LDAP_ENABLED: ${LDAP_ENABLED:-}
+      LDAP_SERVER: ${LDAP_SERVER:-}
+      LDAP_PORT: ${LDAP_PORT:-}
+      LDAP_USE_SSL: ${LDAP_USE_SSL:-}
+      LDAP_VALIDATE_CERT: ${LDAP_VALIDATE_CERT:-}
+      LDAP_CA_CERT: ${LDAP_CA_CERT:-}
+      LDAP_DOMAIN: ${LDAP_DOMAIN:-}
+      LDAP_BASE_DN: ${LDAP_BASE_DN:-}
+      LDAP_REQUIRED_GROUP: ${LDAP_REQUIRED_GROUP:-}
+      LDAP_ADMIN_GROUP: ${LDAP_ADMIN_GROUP:-}
+      LDAP_BIND_USER: ${LDAP_BIND_USER:-}
+      LDAP_BIND_PASSWORD: ${LDAP_BIND_PASSWORD:-}
+      MAIL_SERVER: ${MAIL_SERVER:-}
+      MAIL_PORT: ${MAIL_PORT:-}
+      MAIL_SECURE: ${MAIL_SECURE:-}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_DEFAULT_SENDER: ${MAIL_DEFAULT_SENDER:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-}
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./uploads:/data/uploads # pièces jointes, factures PDF, logo
+      - ./backups:/backups # sauvegardes planifiées (base + fichiers)
+      - /home/sysadmin/docker/ca_chatillon:/certs:ro # CA interne (LDAPS)
+    networks:
+      - web
+
+  db:
+    image: postgres:18.6-alpine
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run/postgresql
+      - /var/run/postgresql
+    pids_limit: 256
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      # Image Postgres 18 : le volume se monte sur le PARENT du dossier de données.
+      - pgdata18:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - web
+
+  # Une ligne de crontab par tâche (cron/crontab). Lancer une tâche à la main :
+  #   docker compose exec cron run-task sauvegarde
+  cron:
+    build:
+      context: ./cron
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    pids_limit: 64
+    depends_on:
+      - app
+    environment:
+      CRON_SECRET: ${CRON_SECRET}
+    networks:
+      - web
+
+  # Initialisation d'une base VIERGE avant le premier démarrage (facultatif :
+  # l'app fait la même chose au démarrage) :  docker compose run --rm init
+  init:
+    profiles: ["init"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
+    command: ["sh", "-c", "pnpm prisma migrate deploy && pnpm db:init"]
+    networks:
+      - web
+
+volumes:
+  pgdata18:
+
+networks:
+  web:

@@ -1,0 +1,569 @@
+// ============================================================
+//  SimCity — Schéma Prisma (PostgreSQL)
+//  Porté depuis schema.php (MySQL) de l'application PHP. Tables et colonnes
+//  gardent leur nom d'origine (@@map / @map) ; identifiants entiers conservés.
+//  Correspondances : TINYINT(1) → Boolean, MEDIUMTEXT → Text, DATETIME /
+//  TIMESTAMP → Timestamptz (UTC), DATE → Date, DECIMAL → Decimal.
+//  Non portées (application vide) : sign_tokens et signatures, tables de
+//  l'ancien système de signature que schema.php migrait vers `bons`.
+// ============================================================
+
+generator client {
+  // Prisma 7 : client Rust-free (généré dans le projet, importé via @/generated/prisma).
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+//  Comptes d'administration — Better Auth (user / session / account /
+//  verification). La table `users` de SimCity porte AUSSI les champs Better
+//  Auth ; les identifiants de connexion (mots de passe) sont dans
+//  `auth_account`. Ce ne sont PAS les agents (bénéficiaires du parc).
+// ============================================================
+
+model User {
+  id            String   @id @default(cuid())
+  // Better Auth exige une adresse unique : à défaut d'e-mail réel, une adresse
+  // technique <identifiant>@simcity.local est posée (cf. server/comptes.ts).
+  email         String   @unique @db.VarChar(150)
+  emailVerified Boolean  @default(true) @map("email_verified")
+  name          String   @default("")
+  image         String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Plugin username : l'identifiant de connexion.
+  username        String  @unique @db.VarChar(50)
+  displayUsername String? @map("display_username")
+
+  // ── Champs SimCity ──
+  firstName     String? @map("first_name") @db.VarChar(100)
+  lastName      String? @map("last_name") @db.VarChar(100)
+  // E-mail réel du compte (peut être vide) ; `email` ci-dessus est l'adresse Better Auth.
+  contactEmail  String? @map("contact_email") @db.VarChar(150)
+  active        Boolean @default(true)
+  // Super-administrateur : seul à voir API chatIA et Maintenance, à gérer les comptes.
+  isAdmin       Boolean @default(false) @map("is_admin")
+  // Origine du compte : 'local' (mot de passe) ou 'ldap' (Active Directory, provisionné).
+  authSource    String  @default("local") @map("auth_source") @db.VarChar(10)
+  // Visa DSI dessiné (PNG base64), apposé sur les bons.
+  signatureData String? @map("signature_data") @db.Text
+
+  sessions Session[]
+  accounts AuthAccount[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+  token     String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model AuthAccount {
+  id                    String    @id @default(cuid())
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz
+  scope                 String?
+  // Hachage : scrypt de Better Auth, ou bcrypt `$2y$` (password_hash de PHP),
+  // re-haché à la première connexion (cf. server/password.ts).
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([userId])
+  @@map("auth_account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// Quotas de Better Auth sur /api/auth/*. Nom distinct : `rate_limits` est la
+// table de SimCity (pages publiques, API chatIA).
+model AuthRateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int    @default(0)
+  lastRequest BigInt @default(0) @map("last_request")
+
+  @@map("auth_rate_limits")
+}
+
+// ============================================================
+//  Référentiels
+// ============================================================
+
+model Model {
+  id       Int      @id @default(autoincrement())
+  brand    String?  @db.VarChar(50)
+  name     String?  @db.VarChar(100)
+  category String?  @default("Smartphone") @db.VarChar(50)
+  devices  Device[]
+
+  @@map("models")
+}
+
+model Service {
+  id        Int     @id @default(autoincrement())
+  name      String? @db.VarChar(100)
+  direction String? @db.VarChar(100)
+  // Visas du circuit de validation des demandes
+  chefName  String? @map("chef_name") @db.VarChar(200)
+  chefEmail String? @map("chef_email") @db.VarChar(150)
+  dgaName   String? @map("dga_name") @db.VarChar(200)
+  dgaEmail  String? @map("dga_email") @db.VarChar(150)
+  notes     String? @db.Text
+
+  agents   Agent[]
+  devices  Device[]
+  lines    MobileLine[]
+  requests Request[]
+
+  @@map("services")
+}
+
+model Operator {
+  id      Int        @id @default(autoincrement())
+  name    String?    @db.VarChar(100)
+  website String?    @db.VarChar(150)
+  notes   String?    @db.Text
+  plans   PlanType[]
+
+  @@map("operators")
+}
+
+model PlanType {
+  id         Int          @id @default(autoincrement())
+  name       String?      @db.VarChar(100)
+  dataLimit  String?      @map("data_limit") @db.VarChar(50)
+  notes      String?      @db.Text
+  operatorId Int?         @map("operator_id")
+  operator   Operator?    @relation(fields: [operatorId], references: [id], onDelete: SetNull)
+  lines      MobileLine[]
+
+  @@map("plan_types")
+}
+
+model BillingAccount {
+  id            Int          @id @default(autoincrement())
+  accountNumber String?      @map("account_number") @db.VarChar(50)
+  name          String?      @db.VarChar(100)
+  notes         String?      @db.Text
+  lines         MobileLine[]
+
+  @@map("billing_accounts")
+}
+
+// ============================================================
+//  Parc
+// ============================================================
+
+// Agent : bénéficiaire d'une dotation (pas un compte de connexion).
+model Agent {
+  id        Int      @id @default(autoincrement())
+  firstName String?  @map("first_name") @db.VarChar(100)
+  lastName  String?  @map("last_name") @db.VarChar(100)
+  fonction  String?  @db.VarChar(150)
+  email     String?  @db.VarChar(150)
+  serviceId Int?     @map("service_id")
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  archived  Boolean  @default(false)
+
+  devices  Device[]
+  lines    MobileLine[]
+  bons     Bon[]
+  requests Request[]
+
+  @@map("agents")
+}
+
+model Device {
+  id             Int       @id @default(autoincrement())
+  imei           String?   @unique @db.VarChar(50)
+  imei2          String?   @db.VarChar(50)
+  serialNumber   String?   @map("serial_number") @db.VarChar(100)
+  inventoryLabel String?   @map("inventory_label") @db.VarChar(100)
+  modelId        Int?      @map("model_id")
+  model          Model?    @relation(fields: [modelId], references: [id], onDelete: SetNull)
+  // Stock | Deployed | Repair | HS | Lost
+  status         String?   @default("Stock") @db.VarChar(20)
+  agentId        Int?      @map("agent_id")
+  agent          Agent?    @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  serviceId      Int?      @map("service_id")
+  service        Service?  @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  purchaseDate   DateTime? @map("purchase_date") @db.Date
+  mdm            Boolean   @default(false)
+  notes          String?   @db.Text
+  archived       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  lines MobileLine[]
+
+  @@map("devices")
+}
+
+model MobileLine {
+  id             Int             @id @default(autoincrement())
+  phoneNumber    String?         @unique @map("phone_number") @db.VarChar(20)
+  iccid          String?         @db.VarChar(30)
+  pin            String?         @db.VarChar(10)
+  pin2           String?         @db.VarChar(10)
+  puk            String?         @db.VarChar(15)
+  puk2           String?         @db.VarChar(15)
+  rio            String?         @db.VarChar(20)
+  agentId        Int?            @map("agent_id")
+  agent          Agent?          @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  billingId      Int?            @map("billing_id")
+  billing        BillingAccount? @relation(fields: [billingId], references: [id], onDelete: SetNull)
+  planId         Int?            @map("plan_id")
+  plan           PlanType?       @relation(fields: [planId], references: [id], onDelete: SetNull)
+  serviceId      Int?            @map("service_id")
+  service        Service?        @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  deviceId       Int?            @map("device_id")
+  device         Device?         @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  activationDate DateTime?       @map("activation_date") @db.Date
+  optionsDetails String?         @map("options_details") @db.Text
+  // Active | Stock | Suspended | Resiliated
+  status         String?         @default("Active") @db.VarChar(20)
+  notes          String?         @db.Text
+  personalDevice Boolean         @default(false) @map("personal_device")
+  simVierge      Boolean         @default(false) @map("sim_vierge")
+  esim           Boolean         @default(false)
+  eid            String?         @db.VarChar(40)
+  activationCode String?         @map("activation_code") @db.Text
+  archived       Boolean         @default(false)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+
+  simHistory SimHistory[]
+
+  @@map("mobile_lines")
+}
+
+// Changements de carte SIM d'une ligne
+model SimHistory {
+  id        Int        @id @default(autoincrement())
+  lineId    Int        @map("line_id")
+  line      MobileLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  oldIccid  String?    @map("old_iccid") @db.VarChar(30)
+  oldPin    String?    @map("old_pin") @db.VarChar(10)
+  oldPuk    String?    @map("old_puk") @db.VarChar(15)
+  newIccid  String?    @map("new_iccid") @db.VarChar(30)
+  newPin    String?    @map("new_pin") @db.VarChar(10)
+  newPuk    String?    @map("new_puk") @db.VarChar(15)
+  reason    String?    @db.VarChar(150)
+  swappedAt DateTime   @default(now()) @map("swapped_at") @db.Timestamptz
+  author    String?    @db.VarChar(100)
+
+  @@map("sim_history")
+}
+
+// Journal unique de toutes les entités (ligne, matériel, agent, bon, demande…)
+model HistoryLog {
+  id         Int      @id @default(autoincrement())
+  entityType String?  @map("entity_type") @db.VarChar(20)
+  entityId   Int?     @map("entity_id")
+  agentId    Int?     @map("agent_id")
+  actionDate DateTime @default(now()) @map("action_date") @db.Timestamptz
+  actionDesc String?  @map("action_desc") @db.Text
+  author     String?  @db.VarChar(100)
+
+  @@index([entityType, entityId])
+  @@index([agentId])
+  @@map("history_logs")
+}
+
+model Attachment {
+  id         Int      @id @default(autoincrement())
+  entityType String?  @map("entity_type") @db.VarChar(20)
+  entityId   Int?     @map("entity_id")
+  fileName   String?  @map("file_name") @db.VarChar(255)
+  // Chemin relatif au dossier des téléversements (UPLOAD_DIR)
+  filePath   String?  @map("file_path") @db.VarChar(255)
+  uploadedAt DateTime @default(now()) @map("uploaded_at") @db.Timestamptz
+
+  @@index([entityType, entityId])
+  @@map("attachments")
+}
+
+// ============================================================
+//  Bons de remise / restitution
+// ============================================================
+
+model Bon {
+  id               Int       @id @default(autoincrement())
+  // BR-AAAA-NNNN (remise) / BT-AAAA-NNNN (restitution)
+  numero           String?   @unique @db.VarChar(20)
+  type             String    @default("remise") @db.VarChar(20)
+  agentId          Int       @map("agent_id")
+  agent            Agent     @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  // Restitution → remise d'origine
+  parentId         Int?      @map("parent_id")
+  parent           Bon?      @relation("BonParent", fields: [parentId], references: [id], onDelete: SetNull)
+  enfants          Bon[]     @relation("BonParent")
+  // Instantané JSON de la dotation au moment du bon
+  items            String?   @db.Text
+  // pending | signed | cancelled
+  status           String    @default("pending") @db.VarChar(20)
+  cancelReason     String?   @map("cancel_reason") @db.VarChar(255)
+  token            String?   @unique @db.VarChar(64)
+  expiresAt        DateTime? @map("expires_at") @db.Timestamptz
+  createdBy        String?   @map("created_by") @db.VarChar(100)
+  dsiName          String?   @map("dsi_name") @db.VarChar(200)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  signedAt         DateTime? @map("signed_at") @db.Timestamptz
+  signerName       String?   @map("signer_name") @db.VarChar(200)
+  signatureData    String?   @map("signature_data") @db.Text
+  dsiSignatureData String?   @map("dsi_signature_data") @db.Text
+  ip               String?   @db.VarChar(45)
+
+  requests Request[]
+
+  @@index([agentId])
+  @@index([parentId])
+  @@map("bons")
+}
+
+// ============================================================
+//  Demandes de téléphone (formulaire public + circuit de visas)
+// ============================================================
+
+model Request {
+  id                 Int       @id @default(autoincrement())
+  // DT-AAAA-NNNN
+  numero             String?   @unique @db.VarChar(20)
+  // attribution | renouvellement
+  type               String    @default("attribution") @db.VarChar(20)
+  agentId            Int?      @map("agent_id")
+  agent              Agent?    @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  agentName          String?   @map("agent_name") @db.VarChar(200)
+  agentFonction      String?   @map("agent_fonction") @db.VarChar(150)
+  agentEmail         String?   @map("agent_email") @db.VarChar(150)
+  serviceId          Int?      @map("service_id")
+  service            Service?  @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  serviceName        String?   @map("service_name") @db.VarChar(150)
+  replaceAgent       Boolean   @default(false) @map("replace_agent")
+  replacedAgentName  String?   @map("replaced_agent_name") @db.VarChar(200)
+  replacedAgentEmail String?   @map("replaced_agent_email") @db.VarChar(150)
+  replaceDevice      Boolean   @default(false) @map("replace_device")
+  replaceMotif       String?   @map("replace_motif") @db.VarChar(30)
+  motivation         String?   @db.Text
+  requesterName      String?   @map("requester_name") @db.VarChar(200)
+  requesterEmail     String?   @map("requester_email") @db.VarChar(150)
+  trackToken         String?   @unique @map("track_token") @db.VarChar(64)
+  // a_qualifier | en_validation | validee | refusee | livree | annulee
+  status             String    @default("a_qualifier") @db.VarChar(20)
+  currentStep        Int       @default(0) @map("current_step")
+  refusalReason      String?   @map("refusal_reason") @db.VarChar(255)
+  deviceId           Int?      @map("device_id")
+  lineId             Int?      @map("line_id")
+  bonId              Int?      @map("bon_id")
+  bon                Bon?      @relation(fields: [bonId], references: [id], onDelete: SetNull)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  launchedAt         DateTime? @map("launched_at") @db.Timestamptz
+  closedAt           DateTime? @map("closed_at") @db.Timestamptz
+  deliveredAt        DateTime? @map("delivered_at") @db.Timestamptz
+
+  steps RequestStep[]
+
+  @@index([status])
+  @@index([agentId])
+  @@map("requests")
+}
+
+model RequestStep {
+  id             Int       @id @default(autoincrement())
+  requestId      Int       @map("request_id")
+  request        Request   @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  ordre          Int
+  label          String?   @db.VarChar(100)
+  validatorName  String?   @map("validator_name") @db.VarChar(200)
+  validatorEmail String?   @map("validator_email") @db.VarChar(150)
+  token          String?   @unique @db.VarChar(64)
+  expiresAt      DateTime? @map("expires_at") @db.Timestamptz
+  // approuve | refuse | null (en attente)
+  decision       String?   @db.VarChar(10)
+  avis           String?   @db.Text
+  decidedAt      DateTime? @map("decided_at") @db.Timestamptz
+  ip             String?   @db.VarChar(45)
+  notifiedAt     DateTime? @map("notified_at") @db.Timestamptz
+  remindedAt     DateTime? @map("reminded_at") @db.Timestamptz
+
+  @@index([requestId])
+  @@index([validatorEmail])
+  @@map("request_steps")
+}
+
+// Circuits de validation enregistrés (étapes en JSON)
+model RequestCircuit {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  steps     String?  @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("request_circuits")
+}
+
+// ============================================================
+//  Facturation opérateur
+// ============================================================
+
+model Invoice {
+  id             Int       @id @default(autoincrement())
+  invoiceNumber  String?   @unique @map("invoice_number") @db.VarChar(20)
+  // lines | devices | manual | credit | other
+  invoiceType    String    @default("other") @map("invoice_type") @db.VarChar(10)
+  billingAccount String?   @map("billing_account") @db.VarChar(30)
+  invoiceDate    DateTime? @map("invoice_date") @db.Date
+  periodStart    DateTime? @map("period_start") @db.Date
+  periodEnd      DateTime? @map("period_end") @db.Date
+  // AAAA-MM
+  monthKey       String?   @map("month_key") @db.Char(7)
+  totalHt        Decimal?  @map("total_ht") @db.Decimal(12, 2)
+  totalTtc       Decimal?  @map("total_ttc") @db.Decimal(12, 2)
+  nbLines        Int       @default(0) @map("nb_lines")
+  pdfPath        String?   @map("pdf_path") @db.VarChar(255)
+  fileName       String?   @map("file_name") @db.VarChar(255)
+  importedBy     String?   @map("imported_by") @db.VarChar(100)
+  importedAt     DateTime  @default(now()) @map("imported_at") @db.Timestamptz
+
+  lines   InvoiceLine[]
+  devices InvoiceDevice[]
+
+  @@index([monthKey])
+  @@map("invoices")
+}
+
+// Unités : durées en secondes, data en Ko, montants en € HT.
+model InvoiceLine {
+  id             Int      @id @default(autoincrement())
+  invoiceId      Int      @map("invoice_id")
+  invoice        Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  monthKey       String   @map("month_key") @db.Char(7)
+  billingAccount String?  @map("billing_account") @db.VarChar(30)
+  phoneNumber    String   @map("phone_number") @db.VarChar(20)
+  sfrUser        String?  @map("sfr_user") @db.VarChar(190)
+  planName       String?  @map("plan_name") @db.VarChar(120)
+  aboHt          Decimal  @default(0) @map("abo_ht") @db.Decimal(10, 2)
+  consoHt        Decimal  @default(0) @map("conso_ht") @db.Decimal(10, 2)
+  totalHt        Decimal  @default(0) @map("total_ht") @db.Decimal(10, 2)
+  callsCount     Int      @default(0) @map("calls_count")
+  callsSeconds   Int      @default(0) @map("calls_seconds")
+  smsCount       Int      @default(0) @map("sms_count")
+  mmsCount       Int      @default(0) @map("mms_count")
+  dataKo         BigInt   @default(0) @map("data_ko")
+  surtaxeCount   Int      @default(0) @map("surtaxe_count")
+  surtaxeSeconds Int      @default(0) @map("surtaxe_seconds")
+  surtaxeHt      Decimal  @default(0) @map("surtaxe_ht") @db.Decimal(10, 2)
+  intlCount      Int      @default(0) @map("intl_count")
+  intlSeconds    Int      @default(0) @map("intl_seconds")
+  intlHt         Decimal  @default(0) @map("intl_ht") @db.Decimal(10, 2)
+  hfHt           Decimal  @default(0) @map("hf_ht") @db.Decimal(10, 2)
+  catalogHt      Decimal? @map("catalog_ht") @db.Decimal(10, 2)
+  remisePct      Decimal? @map("remise_pct") @db.Decimal(5, 2)
+
+  @@unique([invoiceId, phoneNumber], map: "uq_invline")
+  @@index([phoneNumber, monthKey])
+  @@index([monthKey])
+  @@index([billingAccount, monthKey])
+  @@map("invoice_lines")
+}
+
+model InvoiceDevice {
+  id        Int      @id @default(autoincrement())
+  invoiceId Int      @map("invoice_id")
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  label     String?  @db.VarChar(190)
+  imei      String?  @db.VarChar(50)
+  qty       Int      @default(1)
+  unitHt    Decimal? @map("unit_ht") @db.Decimal(10, 2)
+  totalHt   Decimal? @map("total_ht") @db.Decimal(10, 2)
+
+  @@index([imei])
+  @@map("invoice_devices")
+}
+
+// ============================================================
+//  Sécurité, réglages, tâches planifiées
+// ============================================================
+
+// Échecs de connexion : blocage par identifiant OU adresse (15 min), purge à 1 jour.
+model LoginAttempt {
+  id          Int      @id @default(autoincrement())
+  username    String?  @db.VarChar(100)
+  ip          String?  @db.VarChar(45)
+  attemptedAt DateTime @default(now()) @map("attempted_at") @db.Timestamptz
+
+  @@index([username, attemptedAt])
+  @@index([ip, attemptedAt])
+  @@map("login_attempts")
+}
+
+// Limitation des pages publiques et de l'API chatIA (par bucket et adresse).
+model RateLimit {
+  id     Int      @id @default(autoincrement())
+  bucket String   @db.VarChar(40)
+  ip     String   @db.VarChar(45)
+  hitAt  DateTime @default(now()) @map("hit_at") @db.Timestamptz
+
+  @@index([bucket, ip, hitAt])
+  @@index([hitAt])
+  @@map("rate_limits")
+}
+
+// Réglages modifiables dans Référentiels et Paramètres. Les secrets y sont
+// chiffrés (cf. server/config-store.ts) ; une variable d'environnement LDAP_* /
+// MAIL_* prime sur la valeur stockée et verrouille le champ.
+model Setting {
+  id           Int     @id @default(autoincrement())
+  settingKey   String  @unique @map("setting_key") @db.VarChar(50)
+  settingValue String? @map("setting_value") @db.Text
+  label        String? @db.VarChar(150)
+
+  @@map("settings")
+}
+
+// Journal des tâches planifiées (une ligne par exécution), affiché dans
+// Paramètres → Maintenance. Remplace last_auto_backup et
+// request_last_reminder_check de l'application PHP.
+model CronRun {
+  id         Int       @id @default(autoincrement())
+  task       String    @db.VarChar(40)
+  startedAt  DateTime  @default(now()) @map("started_at") @db.Timestamptz
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz
+  // en_cours | ok | erreur | ignoree
+  status     String    @db.VarChar(10)
+  message    String?   @db.Text
+
+  @@index([task, startedAt])
+  @@map("cron_runs")
+}
