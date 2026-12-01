@@ -485,3 +485,9 @@ code.ref{font-family:var(--font-mono);font-size:.78rem;color:var(--text2);}
 .grille-postes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.6rem;margin-bottom:1.25rem;}
 .poste{display:flex;gap:.5rem;align-items:flex-start;font-size:.85rem;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400;color:var(--text);}
 .poste input{margin-top:3px;} .imp-map-search{font-size:.83rem;padding:.4rem .6rem;}
+/* ── API chatIA ── */
+.colonnes-parametres{column-width:460px;column-gap:1.5rem;} .colonnes-parametres>.card{break-inside:avoid;}
+.nouvelle-cle{background:var(--success-dim);border-left:3px solid var(--success);border-radius:var(--radius-sm);padding:.85rem 1rem;margin-bottom:.85rem;font-size:.85rem;}
+.nouvelle-cle p{margin:.35rem 0 .6rem;}
+.encart-api{margin:0 1.5rem 1.5rem;padding:.85rem 1rem;background:var(--bg3);border-radius:var(--radius-sm);font-size:.84rem;color:var(--text2);line-height:1.6;}
+.case-ligne input[type=checkbox]{width:15px;height:15px;flex-shrink:0;accent-color:var(--primary);margin:0;} .form-group .case-ligne{display:flex;}

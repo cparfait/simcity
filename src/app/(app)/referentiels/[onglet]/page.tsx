@@ -10,6 +10,7 @@ import {
   Modale,
   Onglets,
 } from "@/components/ui";
+import { VueApi } from "@/modules/api/vues";
 import { VueMaintenance } from "@/modules/maintenance/vues";
 import { sousOnglet } from "@/modules/parametres/server";
 import { VueParametres } from "@/modules/parametres/vues";
@@ -276,7 +277,12 @@ export default async function Referentiel({
           user={user}
           csrf={csrf}
           extra={
-            sub === "maintenance" ? (
+            sub === "api" ? (
+              <>
+                <VueApi csrf={csrf} />
+                <ScriptsApres srcs={["/js/bon.js"]} />
+              </>
+            ) : sub === "maintenance" ? (
               <>
                 <VueMaintenance csrf={csrf} search={search} />
                 <ScriptsApres srcs={["/js/maintenance.js"]} />
