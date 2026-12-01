@@ -15,3 +15,6 @@ overrides:
   "fast-uri@<3.1.6": ">=3.1.6 <4"
   "sharp@<0.35.5": ">=0.35.5 <0.36"
   "source-map-js@<1.2.2": ">=1.2.2 <2"
+  # GHSA-7589-6fvf-x4pw (ReDoS) : @prisma/config 7.10.1 épingle effect 3.20.0. Même
+  # version majeure, à retirer quand Prisma publiera une version qui en dépend à jour.
+  "effect@<3.22.1": ">=3.22.1 <4"
