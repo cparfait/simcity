@@ -1,54 +1,78 @@
-# SimCity (Next.js / PostgreSQL) — stack Portainer, mêmes conventions que l'ancienne stack
-# PHP : images construites sur l'hôte (pull_policy: never), dossiers sous
-# /home/sysadmin/docker, réseau externe containers-lan pour le reverse proxy, CA interne.
+# ============================================================================
+#  SimCity (Next.js / PostgreSQL) — stack Portainer (Web editor)
 #
-# 1. Construire les images sur l'hôte Docker, depuis le dossier du dépôt :
-#      docker build -t simcity-next:local .
-#      docker build -t simcity-next-cron:local cron
-# 2. Créer les dossiers et les donner aux utilisateurs des conteneurs :
-#      mkdir -p /home/sysadmin/docker/simcity-next/{uploads,backups,db}
-#      chown -R 10001:10001 /home/sysadmin/docker/simcity-next/{uploads,backups}
-#    (le dossier db est initialisé par PostgreSQL lui-même)
-# 3. Portainer → Stacks → Add stack → coller ce fichier ; renseigner les variables
-#    d'environnement de la stack (section « Environment variables ») : aucun secret ici.
-#      POSTGRES_PASSWORD    mot de passe fort de la base, sans @ : / ? # % (il est repris
-#                           tel quel dans l'URL de connexion de l'application)
-#      BETTER_AUTH_SECRET   32 caractères aléatoires ou plus (sessions, secrets chiffrés)
-#      CRON_SECRET          secret partagé app ↔ cron
-#      APP_URL              adresse publique, ex. https://simcity.chatillon92.fr
-#      ADMIN_INITIAL_PASSWORD  (facultatif) sinon : journaux de sim-app au 1er démarrage
-#      LDAP_* / MAIL_*      (facultatif) sinon : Référentiels → Paramètres
-# 4. Le reverse proxy (réseau containers-lan) publie http://simcity_next_web:3000
-#    et NE DOIT PAS exposer /api/cron/.
+#  Conventions des autres piles (cybermois, bolt) :
+#    - /home/sysadmin/docker/simcity/app  : clone git, l'image se construit depuis là
+#    - /home/sysadmin/docker/simcity/data : données (uploads, backups, db), sauvegardées
+#      avec le reste sans passer par docker volume
+#    - réseau partagé « containers-lan », rejoint par Nginx Proxy Manager ; aucun port
+#      publié : NPM joint l'application par http://simcity:3000
+#    - la base n'est que sur le réseau interne de la pile
 #
-# Mise à jour (nouvelle version ou alerte Cyberwatch) : reconstruire les deux images
-# (docker build --pull --no-cache …), docker pull postgres:18.6-alpine, puis dans Portainer
-# « Update the stack » SANS « Re-pull image » (images locales).
-# Les migrations de la base sont appliquées au démarrage de sim-app.
+#  Avant le premier déploiement, sur l'hôte :
+#
+#    git clone https://github.com/cparfait/simcity.git /home/sysadmin/docker/simcity/app
+#    mkdir -p /home/sysadmin/docker/simcity/data/{uploads,backups,db}
+#    chown -R 10001:10001 /home/sysadmin/docker/simcity/data/{uploads,backups}
+#
+#  Le chown n'est pas décoratif : l'application tourne en utilisateur non privilégié
+#  (UID 10001) et doit écrire les pièces jointes et les sauvegardes. Le dossier db est
+#  initialisé par PostgreSQL lui-même.
+#
+#  Construire les images sur le serveur :
+#
+#    cd /home/sysadmin/docker/simcity/app && git pull
+#    docker build -t simcity:local .
+#    docker build -t simcity-cron:local cron
+#
+#  puis coller ce fichier dans Portainer → Stacks → Web editor.
+#
+#  Mise à jour (nouvelle version, ou alerte Cyberwatch avec --pull --no-cache) :
+#  git pull + les deux docker build ci-dessus, puis « Update the stack » dans Portainer
+#  SANS cocher « Re-pull image and redeploy » (images locales, absentes de tout registre).
+#  Les migrations de la base sont appliquées au démarrage de l'application.
+#
+#  ---------------------------------------------------------------------------
+#  Variables OBLIGATOIRES dans Portainer (section « Environment variables ») :
+#    POSTGRES_PASSWORD   mot de passe de la base, sans @ : / ? # % (repris tel quel dans
+#                        l'URL de connexion) — openssl rand -hex 32
+#    BETTER_AUTH_SECRET  32 caractères minimum, à générer UNE FOIS puis à ne plus changer :
+#                        il signe les sessions et chiffre les secrets enregistrés en base
+#                        (mots de passe SMTP et AD) — openssl rand -hex 32
+#    CRON_SECRET         secret partagé entre l'application et le cron — openssl rand -hex 32
+#    APP_URL             adresse publique, ex. https://simcity.chatillon92.fr
+#  Facultatives :
+#    ADMIN_INITIAL_PASSWORD  sinon : mot de passe affiché UNE FOIS dans les journaux
+#                            du conteneur simcity au premier démarrage
+#    LDAP_* / MAIL_*         sinon : Référentiels et Paramètres → Paramètres (en base,
+#                            secrets chiffrés) ; définies ici, elles priment et verrouillent
+#  Le reverse proxy NE DOIT PAS exposer /api/cron/.
+#  ---------------------------------------------------------------------------
+# ============================================================================
 
 services:
-  sim-app:
-    image: simcity-next:local
+  simcity:
+    image: simcity:local
     pull_policy: never
-    container_name: simcity_next_web
-    restart: always
+    container_name: simcity
+    restart: unless-stopped
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
     pids_limit: 512
     depends_on:
-      sim-db:
+      simcity-db:
         condition: service_healthy
     environment:
       TZ: Europe/Paris
       NODE_ENV: production
-      DATABASE_URL: postgresql://simcity:${POSTGRES_PASSWORD}@sim-db:5432/simcity?schema=public
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
-      BETTER_AUTH_URL: ${APP_URL}
+      DATABASE_URL: postgresql://simcity:${POSTGRES_PASSWORD}@simcity-db:5432/simcity?schema=public
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?definir BETTER_AUTH_SECRET (32 caracteres minimum)}
+      BETTER_AUTH_URL: ${APP_URL:?definir APP_URL (adresse publique)}
       APP_URL: ${APP_URL}
       TRUSTED_ORIGINS: ${APP_URL}
-      CRON_SECRET: ${CRON_SECRET}
+      CRON_SECRET: ${CRON_SECRET:?definir CRON_SECRET}
       ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
       BACKUP_RETENTION: ${BACKUP_RETENTION:-7}
       BACKUP_FILES_RETENTION: ${BACKUP_FILES_RETENTION:-3}
@@ -77,17 +101,22 @@ services:
       MAIL_DEFAULT_SENDER: ${MAIL_DEFAULT_SENDER:-}
       MAIL_FROM_NAME: ${MAIL_FROM_NAME:-}
     volumes:
-      - /home/sysadmin/docker/simcity-next/uploads:/data/uploads # pièces jointes, factures PDF, logo
-      - /home/sysadmin/docker/simcity-next/backups:/backups # sauvegardes (base + fichiers)
+      - /home/sysadmin/docker/simcity/data/uploads:/data/uploads # pièces jointes, factures PDF, logo
+      - /home/sysadmin/docker/simcity/data/backups:/backups # sauvegardes (base + fichiers)
       - /home/sysadmin/docker/ca_chatillon:/certs:ro # CA interne (LDAPS)
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - simcity_net
       - containers-lan
 
-  sim-db:
+  simcity-db:
     image: postgres:18.6-alpine
-    container_name: simcity_next_db
-    restart: always
+    container_name: simcity-db
+    restart: unless-stopped
     cap_drop:
       - ALL
     cap_add:
@@ -106,11 +135,11 @@ services:
     pids_limit: 256
     environment:
       POSTGRES_USER: simcity
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir POSTGRES_PASSWORD}
       POSTGRES_DB: simcity
     volumes:
       # PostgreSQL 18 : le volume se monte sur le PARENT du dossier de données.
-      - /home/sysadmin/docker/simcity-next/db:/var/lib/postgresql
+      - /home/sysadmin/docker/simcity/data/db:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U simcity -d simcity"]
       interval: 5s
@@ -120,12 +149,12 @@ services:
       - simcity_net # jamais sur containers-lan : la base n'est joignable que par l'app
 
   # Tâches planifiées : sauvegarde à 2 h, relance des valideurs à 8 h (jours ouvrés).
-  # Lancer une tâche à la main : docker exec simcity_next_cron run-task sauvegarde
-  sim-cron:
-    image: simcity-next-cron:local
+  # Lancer une tâche à la main : docker exec simcity-cron run-task sauvegarde
+  simcity-cron:
+    image: simcity-cron:local
     pull_policy: never
-    container_name: simcity_next_cron
-    restart: always
+    container_name: simcity-cron
+    restart: unless-stopped
     cap_drop:
       - ALL
     cap_add:
@@ -138,15 +167,16 @@ services:
       - /tmp
     pids_limit: 64
     depends_on:
-      - sim-app
+      - simcity
     environment:
       CRON_SECRET: ${CRON_SECRET}
-      APP_INTERNAL_URL: http://sim-app:3000
+      APP_INTERNAL_URL: http://simcity:3000
     networks:
       - simcity_net
 
 networks:
   simcity_net:
     driver: bridge
+  # Le pont commun, déjà utilisé par Nginx Proxy Manager et les autres piles.
   containers-lan:
     external: true

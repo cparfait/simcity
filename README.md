@@ -42,14 +42,14 @@ Supervision : `GET /health` répond 200 si l'application, la base et la dernièr
 
 ### Déploiement avec Portainer
 
-[portainer-stack.yml](portainer-stack.yml) reprend les conventions de l'ancienne stack PHP :
-images construites sur l'hôte (`pull_policy: never`), dossiers sous
-`/home/sysadmin/docker/simcity-next`, réseau externe `containers-lan` pour le reverse proxy,
-CA interne montée dans `/certs`. Les secrets (`POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET`,
-`CRON_SECRET`, `APP_URL`…) se saisissent dans les variables d'environnement de la stack, jamais
-dans le fichier. Étapes détaillées en tête du fichier. Les conteneurs (`simcity_next_*`) et les
-dossiers sont distincts de ceux de l'application PHP : les deux peuvent tourner côte à côte
-pendant la recette.
+[portainer-stack.yml](portainer-stack.yml) suit la convention des autres piles (cybermois,
+bolt) : clone git dans `/home/sysadmin/docker/simcity/app`, données dans
+`/home/sysadmin/docker/simcity/data` (`uploads`, `backups`, `db`), images construites sur le
+serveur (`simcity:local`, `simcity-cron:local`, `pull_policy: never`), réseau externe
+`containers-lan` pour Nginx Proxy Manager, qui joint l'application par `http://simcity:3000`,
+CA interne montée dans `/certs`. Les secrets se saisissent dans les variables de la pile,
+jamais dans le fichier ; le déploiement échoue avec un message clair s'il en manque une.
+Étapes détaillées en tête du fichier.
 
 ### Correctifs de sécurité des images
 
@@ -61,8 +61,9 @@ reconstruire sans cache, en re-tirant les images de base, puis recréer les cont
 docker compose build --pull --no-cache
 ```
 
-(Portainer : `docker build --pull --no-cache -t simcity-next:local .` et
-`docker build --pull --no-cache -t simcity-next-cron:local cron`, puis « Update the stack » sans
+(Portainer : depuis `/home/sysadmin/docker/simcity/app`, `git pull`, puis
+`docker build --pull --no-cache -t simcity:local .` et
+`docker build --pull --no-cache -t simcity-cron:local cron`, puis « Update the stack » sans
 « Re-pull image ».)
 
 ```powershell
