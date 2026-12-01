@@ -81,9 +81,11 @@ export default function proxy(request: NextRequest) {
   return response;
 }
 
-// À savoir pour les modules à venir : Next.js tronque à 10 Mo le corps d'une requête
-// qui traverse le middleware. Les envois volumineux (factures PDF groupées, restauration
-// d'une sauvegarde) devront avoir leur route exclue ici, comme sur sentinelle-next.
+// Next.js tronque à 10 Mo le corps d'une requête qui traverse le middleware : les envois
+// volumineux (factures PDF groupées) visent directement leur route /envoi/…, exclue ici.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon\\.ico|.*\\.[^/]+$).*)", "/api/auth/:path*"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon\\.ico|envoi/facturation|.*\\.[^/]+$).*)",
+    "/api/auth/:path*",
+  ],
 };
