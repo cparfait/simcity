@@ -30,3 +30,7 @@ src/generated
 
 # config locale Claude Code
 .claude/settings.local.json
+
+# Données réelles posées en local (factures opérateur) : jamais dans le dépôt
+/Factures SFR/
+/.claude/launch.json
