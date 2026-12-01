@@ -39,3 +39,26 @@ Le reverse proxy ne doit pas exposer `/api/cron/`. Volumes à sauvegarder sur l'
 
 Supervision : `GET /health` répond 200 si l'application, la base et la dernière sauvegarde
 (moins de 26 h) sont en ordre, 503 sinon.
+
+### Correctifs de sécurité des images
+
+La détection des vulnérabilités relève de Cyberwatch : aucune reconstruction automatique.
+Quand une alerte porte sur les images (Alpine, Node, OpenSSL, poppler, client PostgreSQL…),
+reconstruire sans cache, en re-tirant les images de base, puis recréer les conteneurs :
+
+```powershell
+docker compose build --pull --no-cache
+```
+
+```powershell
+docker compose pull db
+```
+
+```powershell
+docker compose up -d
+```
+
+Les Dockerfiles exécutent `apk upgrade` : la reconstruction embarque les derniers correctifs
+Alpine même si l'image de base n'a pas encore été republiée. Une construction en échec ne
+touche pas aux conteneurs en service. La CI construit aussi les images chaque lundi : un
+build qui casse est ainsi repéré avant d'en avoir besoin.

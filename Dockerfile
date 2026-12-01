@@ -4,8 +4,10 @@
 # 1. Base : Node 22 LTS sur Alpine + pnpm via corepack
 ##########
 FROM node:22-alpine AS base
-# openssl est requis par Prisma sur Alpine
-RUN apk add --no-cache openssl
+# openssl est requis par Prisma sur Alpine. `apk upgrade` : l'image node:22-alpine n'est
+# republiée que de temps en temps ; sans lui, une reconstruction demandée après une alerte
+# (Cyberwatch) garderait les paquets de base vulnérables. Voir README, « Correctifs ».
+RUN apk upgrade --no-cache && apk add --no-cache openssl
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable

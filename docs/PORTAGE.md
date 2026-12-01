@@ -42,7 +42,9 @@ Les numéros de ligne renvoient à `index.php` sauf mention contraire.
   `postgresql18-client` pour `pg_dump`, uid 10001), `docker-entrypoint.sh` (migrate deploy)
 - [~] docker-compose : `app` + `db` (postgres:18.6-alpine) + `cron` (busybox crond, une ligne
   par tâche → `/api/cron/<tâche>`, voir § 3) + profil `init` ; volume `uploads` et `backups` ; montage CA (`/certs:ro`)
-- [ ] `portainer-stack.yml`, `rebuild-image.sh` (reconstruction hebdomadaire `--pull --no-cache`)
+- [ ] `portainer-stack.yml`. `rebuild-image.sh` non repris (décision du 01/12/2026) : détection
+  par Cyberwatch, reconstruction manuelle `--pull --no-cache` sur alerte (README), `apk upgrade`
+  dans les Dockerfiles
 - [~] CI GitHub (lint / typecheck / test / audit / docker build ; test:integration sur PostgreSQL
   à ajouter avec les premiers écrans),
   `codeql.yml`, `dependabot.yml` ; cron hebdomadaire du lundi 5 h conservé
