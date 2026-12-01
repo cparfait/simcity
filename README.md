@@ -40,6 +40,17 @@ Le reverse proxy ne doit pas exposer `/api/cron/`. Volumes à sauvegarder sur l'
 Supervision : `GET /health` répond 200 si l'application, la base et la dernière sauvegarde
 (moins de 26 h) sont en ordre, 503 sinon.
 
+### Déploiement avec Portainer
+
+[portainer-stack.yml](portainer-stack.yml) reprend les conventions de l'ancienne stack PHP :
+images construites sur l'hôte (`pull_policy: never`), dossiers sous
+`/home/sysadmin/docker/simcity-next`, réseau externe `containers-lan` pour le reverse proxy,
+CA interne montée dans `/certs`. Les secrets (`POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET`,
+`CRON_SECRET`, `APP_URL`…) se saisissent dans les variables d'environnement de la stack, jamais
+dans le fichier. Étapes détaillées en tête du fichier. Les conteneurs (`simcity_next_*`) et les
+dossiers sont distincts de ceux de l'application PHP : les deux peuvent tourner côte à côte
+pendant la recette.
+
 ### Correctifs de sécurité des images
 
 La détection des vulnérabilités relève de Cyberwatch : aucune reconstruction automatique.
@@ -49,6 +60,10 @@ reconstruire sans cache, en re-tirant les images de base, puis recréer les cont
 ```powershell
 docker compose build --pull --no-cache
 ```
+
+(Portainer : `docker build --pull --no-cache -t simcity-next:local .` et
+`docker build --pull --no-cache -t simcity-next-cron:local cron`, puis « Update the stack » sans
+« Re-pull image ».)
 
 ```powershell
 docker compose pull db
