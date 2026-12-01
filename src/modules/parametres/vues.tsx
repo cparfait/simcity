@@ -985,7 +985,7 @@ async function Securite({
               "exemple.lan → utilisateur@exemple.lan",
             )}
             {texteLdap("ldap_base_dn", "Base DN", "DC=exemple,DC=lan")}
-            <div className="form-group form-full">
+            <div className="form-group form-full champ-annuaire">
               <label htmlFor="ldap_required_group">
                 Groupe AD requis{" "}
                 <span className="label-normal txt-warning">— fortement conseillé</span>
@@ -996,15 +996,18 @@ async function Securite({
                 id="ldap_required_group"
                 name="ldap_required_group"
                 defaultValue={cfg.ldap_required_group}
-                placeholder="GG-SimCity-Admins ou CN=GG-SimCity-Admins,OU=Groupes,DC=exemple,DC=lan"
+                placeholder="Tapez une partie du nom pour chercher dans l'AD (ou un DN complet)"
+                autoComplete="off"
+                data-groupes-ad="1"
                 {...attrVerrou("ldap_required_group")}
               />
+              <div className="adp-box" />
               <small className="muted petit">
                 Sans groupe, <strong>tout compte AD valide</strong> accède à l'application. Les
                 groupes imbriqués sont pris en compte.
               </small>
             </div>
-            <div className="form-group form-full">
+            <div className="form-group form-full champ-annuaire">
               <label htmlFor="ldap_admin_group">
                 Groupe AD des super-administrateurs
                 <Verrou cle="ldap_admin_group" />
@@ -1014,9 +1017,12 @@ async function Securite({
                 id="ldap_admin_group"
                 name="ldap_admin_group"
                 defaultValue={cfg.ldap_admin_group}
-                placeholder="GG-SimCity-SuperAdmins"
+                placeholder="Tapez une partie du nom pour chercher dans l'AD"
+                autoComplete="off"
+                data-groupes-ad="1"
                 {...attrVerrou("ldap_admin_group")}
               />
+              <div className="adp-box" />
               <small className="muted petit">
                 Membre de ce groupe = <strong>super-administrateur</strong>, appliqué à chaque
                 connexion. Sorti du groupe, le statut est retiré à la connexion suivante —

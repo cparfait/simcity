@@ -264,6 +264,41 @@ export type Personne = {
  * ldap_search_people). [] si l'AD est inactif ou sans compte de service : on n'expose
  * jamais un bind anonyme depuis une page publique.
  */
+export type GroupeAd = { nom: string; dn: string; description: string };
+
+/** Groupes de l'AD dont le nom contient la saisie (champs « groupe » des paramètres LDAP). */
+export async function rechercherGroupes(
+  cfg: ConfigLdap,
+  requete: string,
+  limite = 15,
+): Promise<GroupeAd[]> {
+  const q = requete.trim();
+  if (!ldapActif(cfg) || q.length < 2) return [];
+  if (!cfg.ldap_bind_user || !cfg.ldap_bind_password || !cfg.ldap_base_dn) return [];
+  const client = new Client(construireServeur(cfg).options);
+  try {
+    await client.bind(compteService(cfg), cfg.ldap_bind_password);
+    const t = esc(q);
+    const r = await client.search(cfg.ldap_base_dn, {
+      filter: `(&(objectClass=group)(|(cn=*${t}*)(sAMAccountName=*${t}*)(description=*${t}*)))`,
+      attributes: ["cn", "sAMAccountName", "description"],
+      sizeLimit: Math.max(1, Math.min(50, limite)),
+    });
+    return (r.searchEntries as Record<string, unknown>[])
+      .map((e) => ({
+        nom: attr(e, "cn") || attr(e, "sAMAccountName"),
+        dn: String(e.dn ?? ""),
+        description: attr(e, "description"),
+      }))
+      .sort((a, b) => a.nom.localeCompare(b.nom, "fr", { sensitivity: "base" }));
+  } catch (e) {
+    journal.info("ldap", "Recherche de groupes échouée", { erreur: e });
+    return [];
+  } finally {
+    await client.unbind().catch(() => {});
+  }
+}
+
 export async function rechercherPersonnes(
   cfg: ConfigLdap,
   requete: string,

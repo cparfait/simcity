@@ -185,4 +185,46 @@
       setTimeout(function () { if (b) b.style.display = 'none'; }, 150);
     }
   });
+  // Groupes AD (groupe requis, super-administrateurs) : suggestions de l'annuaire en tapant.
+  document.addEventListener('input', function (ev) {
+    var inp = ev.target;
+    if (!inp.matches || !inp.matches('input[data-groupes-ad]') || inp.readOnly) return;
+    var boite = inp.parentElement.querySelector('.adp-box');
+    var q = inp.value.trim();
+    clearTimeout(inp._groupes);
+    if (!boite) return;
+    if (q.length < 2 || q.indexOf('=') >= 0) { boite.style.display = 'none'; return; }
+    inp._groupes = setTimeout(function () {
+      fetch('/api/annuaire/groupes?q=' + encodeURIComponent(q), { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (groupes) {
+          if (inp.value.trim() !== q) return;
+          if (!Array.isArray(groupes) || !groupes.length) {
+            boite.innerHTML = '<div class="adp-item muted">Aucun groupe trouvé (compte de service et base DN enregistrés ?)</div>';
+            boite.style.display = 'block';
+            return;
+          }
+          boite.innerHTML = groupes.map(function (g, i) {
+            return '<div class="adp-item" data-i="' + i + '"><strong>' + esc(g.nom) + '</strong>' +
+              (g.description ? ' <span class="muted petit">— ' + esc(g.description) + '</span>' : '') +
+              '<br><span class="muted petit">' + esc(g.dn) + '</span></div>';
+          }).join('');
+          boite.style.display = 'block';
+          boite.querySelectorAll('.adp-item[data-i]').forEach(function (el) {
+            el.addEventListener('mousedown', function (e) {
+              e.preventDefault();
+              inp.value = groupes[+el.getAttribute('data-i')].nom;
+              boite.style.display = 'none';
+            });
+          });
+        })
+        .catch(function () { boite.style.display = 'none'; });
+    }, 250);
+  });
+  document.addEventListener('focusout', function (ev) {
+    var inp = ev.target;
+    if (!inp.matches || !inp.matches('input[data-groupes-ad]')) return;
+    var boite = inp.parentElement.querySelector('.adp-box');
+    if (boite) setTimeout(function () { boite.style.display = 'none'; }, 150);
+  });
 })();
