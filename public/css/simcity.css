@@ -464,3 +464,16 @@ code.ref{font-family:var(--font-mono);font-size:.78rem;color:var(--text2);}
 .filtres-conso{display:flex;align-items:flex-end;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem;} .filtres-conso .form-group{margin:0;} .filtres-conso label{font-size:.78rem;} .filtres-conso select{width:auto;max-width:250px;} .min-220{min-width:220px;}
 .tri-icone{font-size:.7rem;margin-left:.2rem;}
 .pagination{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-top:1rem;} .pagination a{text-decoration:none;} .page-num{min-width:2rem;text-align:center;} .inactif{pointer-events:none;opacity:.45;}
+/* ── Maintenance ── */
+.statut-sauvegarde{display:flex;align-items:center;gap:.6rem;background:rgba(148,163,184,.08);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;margin-bottom:1.25rem;font-size:.85rem;}
+.statut-sauvegarde.ok{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.25);} .statut-icone{font-size:1.2rem;}
+.titre-bloc{font-size:.9rem;color:var(--text2);margin-bottom:.75rem;}
+.encadre-alerte{margin-bottom:1rem;background:rgba(245,158,11,.05);border:1px solid rgba(245,158,11,.25);border-radius:8px;padding:.75rem 1rem;}
+.encadre-alerte summary{cursor:pointer;font-size:.85rem;color:var(--warning);font-weight:600;} .encadre-alerte form{padding-top:.75rem;}
+.champ-confirmation{max-width:150px;font-family:var(--font-mono);} .champ-confirmation.large{max-width:240px;}
+.case-ligne{display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--text2);cursor:pointer;text-transform:none;letter-spacing:0;}
+.separateur-haut{padding-top:1rem;border-top:1px solid var(--border);}
+.marge-haut-l{margin-top:1.5rem;} .defilement-journal{max-height:340px;overflow-y:auto;}
+.col-date{width:140px;} .col-domaine{width:130px;}
+.zone-danger{border-color:var(--danger);} .btn-danger-plein{background:var(--danger)!important;box-shadow:none!important;}
+.modale-danger{border:1px solid var(--danger);}

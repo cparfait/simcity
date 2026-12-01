@@ -10,6 +10,7 @@ import {
   Modale,
   Onglets,
 } from "@/components/ui";
+import { VueMaintenance } from "@/modules/maintenance/vues";
 import { sousOnglet } from "@/modules/parametres/server";
 import { VueParametres } from "@/modules/parametres/vues";
 import {
@@ -270,7 +271,19 @@ export default async function Referentiel({
     return (
       <>
         <Onglets onglets={onglets} />
-        <VueParametres sub={sub} user={user} csrf={csrf} />
+        <VueParametres
+          sub={sub}
+          user={user}
+          csrf={csrf}
+          extra={
+            sub === "maintenance" ? (
+              <>
+                <VueMaintenance csrf={csrf} />
+                <ScriptsApres srcs={["/js/maintenance.js"]} />
+              </>
+            ) : undefined
+          }
+        />
       </>
     );
   }

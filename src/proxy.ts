@@ -85,7 +85,7 @@ export default function proxy(request: NextRequest) {
 // volumineux (factures PDF groupées) visent directement leur route /envoi/…, exclue ici.
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|envoi/facturation|.*\\.[^/]+$).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|envoi/facturation|envoi/maintenance|.*\\.[^/]+$).*)",
     "/api/auth/:path*",
   ],
 };
