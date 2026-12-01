@@ -65,6 +65,18 @@ export function construireServeur(cfg: ConfigLdap): Serveur {
   return { url, ssl, port, options, ca };
 }
 
+/**
+ * Identifiant de bind du compte de service : un nom nu (« svc-simcity ») reçoit le
+ * domaine (« svc-simcity@chatillon.lan »), comme les connexions des utilisateurs ;
+ * un UPN, une forme DOMAINE\compte ou un DN sont envoyés tels quels.
+ */
+export function compteService(cfg: ConfigLdap): string {
+  const compte = (cfg.ldap_bind_user ?? "").trim();
+  const domaine = (cfg.ldap_domain ?? "").trim();
+  if (!compte || !domaine || /[@\\=]/.test(compte)) return compte;
+  return `${compte}@${domaine}`;
+}
+
 /** Échappe une valeur pour un filtre LDAP (RFC 4515). */
 export function esc(v: string | null | undefined): string {
   let out = v ?? "";
@@ -203,7 +215,7 @@ export async function testerConnexionLdap(cfg: ConfigLdap): Promise<[boolean, st
       : "";
   try {
     if (cfg.ldap_bind_user && cfg.ldap_bind_password) {
-      await client.bind(cfg.ldap_bind_user, cfg.ldap_bind_password);
+      await client.bind(compteService(cfg), cfg.ldap_bind_password);
       return [true, `Connexion et authentification réussies via ${proto}.${noteCa}`];
     }
     await client.bind("", "");
@@ -240,7 +252,7 @@ export async function rechercherPersonnes(
   if (!cfg.ldap_bind_user || !cfg.ldap_bind_password || !cfg.ldap_base_dn) return [];
   const client = new Client(construireServeur(cfg).options);
   try {
-    await client.bind(cfg.ldap_bind_user, cfg.ldap_bind_password);
+    await client.bind(compteService(cfg), cfg.ldap_bind_password);
   } catch {
     await client.unbind().catch(() => {});
     return [];

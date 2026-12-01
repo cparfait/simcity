@@ -1039,7 +1039,9 @@ async function Securite({
               "ldap_bind_user",
               <>
                 Compte de service{" "}
-                <span className="label-normal">(bouton Tester, recherche annuaire)</span>
+                <span className="label-normal">
+                  (nom du compte, le domaine est ajouté ; bouton Tester, recherche annuaire)
+                </span>
               </>,
               "svc-simcity@exemple.lan",
             )}
