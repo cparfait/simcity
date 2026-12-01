@@ -11,17 +11,17 @@ conservée dans la branche `archive/php` et l'étiquette `php-final`.
 
 ## Fonctions
 
-| Module | Contenu |
-| --- | --- |
-| Tableau de bord | Indicateurs, alertes de stock, graphiques |
-| Parc | Lignes, SIM, terminaux, attributions, changement de SIM, historique |
-| Agents | Fiches, équipements détenus, recherche annuaire (AD) |
-| Bons | Remise / restitution, signature à l'écran, PDF |
-| Demandes | Formulaire public `/demande`, validation par lien (`/valider/…`), suivi, relances |
-| Facturation | Import des PDF SFR, tableau de bord, consommations, alertes, rapprochement avec le parc |
-| Référentiels et paramètres | Modèles, forfaits, services, LDAP, SMTP, logo, comptes |
-| Maintenance | Sauvegardes et restauration, import état de parc SFR / CSV, cohérence des fichiers, purge |
-| API chatIA | Lecture seule, clé Bearer, filtrage IP (super-admin) |
+| Module                     | Contenu                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------- |
+| Tableau de bord            | Indicateurs, alertes de stock, graphiques                                                 |
+| Parc                       | Lignes, SIM, terminaux, attributions, changement de SIM, historique                       |
+| Agents                     | Fiches, équipements détenus, recherche annuaire (AD)                                      |
+| Bons                       | Remise / restitution, signature à l'écran, PDF                                            |
+| Demandes                   | Formulaire public `/demande`, validation par lien (`/valider/…`), suivi, relances         |
+| Facturation                | Import des PDF SFR, tableau de bord, consommations, alertes, rapprochement avec le parc   |
+| Référentiels et paramètres | Modèles, forfaits, services, LDAP, SMTP, logo, comptes                                    |
+| Maintenance                | Sauvegardes et restauration, import état de parc SFR / CSV, cohérence des fichiers, purge |
+| API chatIA                 | Lecture seule, clé Bearer, filtrage IP (super-admin)                                      |
 
 ## Développement
 
@@ -83,26 +83,26 @@ sont appliquées au démarrage du conteneur `simcity`.
 
 Obligatoires (le déploiement échoue avec un message clair s'il en manque une) :
 
-| Variable | Rôle |
-| --- | --- |
-| `POSTGRES_PASSWORD` | Mot de passe de la base, sans `@ : / ? # %` (`openssl rand -hex 32`) |
+| Variable             | Rôle                                                                                                                        |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_PASSWORD`  | Mot de passe de la base, sans `@ : / ? # %` (`openssl rand -hex 32`)                                                        |
 | `BETTER_AUTH_SECRET` | 32 caractères minimum, à ne **jamais** changer : il signe les sessions et chiffre les secrets SMTP / AD enregistrés en base |
-| `CRON_SECRET` | Secret partagé entre l'application et le conteneur cron |
-| `APP_URL` | Adresse publique exacte, en `https://` |
+| `CRON_SECRET`        | Secret partagé entre l'application et le conteneur cron                                                                     |
+| `APP_URL`            | Adresse publique exacte, en `https://`                                                                                      |
 
 Facultatives :
 
-| Variable | Rôle |
-| --- | --- |
-| `ADMIN_INITIAL_PASSWORD` | Mot de passe du compte `admin` à sa création ; sinon affiché une fois dans les journaux du conteneur `simcity` |
-| `BACKUP_RETENTION` / `BACKUP_FILES_RETENTION` | Sauvegardes de la base (7) et archives de fichiers (3) conservées |
-| `ALLOW_INSECURE_COOKIES` | `true` seulement pour un accès en HTTP clair ; vide derrière NPM en HTTPS |
-| `LDAP_*` / `MAIL_*` | De préférence dans Référentiels et Paramètres → Paramètres. Définies dans la pile, elles priment et verrouillent le champ. CA : `LDAP_CA_CERT=/certs/<fichier>` |
+| Variable                                      | Rôle                                                                                                                                                            |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ADMIN_INITIAL_PASSWORD`                      | Mot de passe du compte `admin` à sa création ; sinon affiché une fois dans les journaux du conteneur `simcity`                                                  |
+| `BACKUP_RETENTION` / `BACKUP_FILES_RETENTION` | Sauvegardes de la base (7) et archives de fichiers (3) conservées                                                                                               |
+| `ALLOW_INSECURE_COOKIES`                      | `true` seulement pour un accès en HTTP clair ; vide derrière NPM en HTTPS                                                                                       |
+| `LDAP_*` / `MAIL_*`                           | De préférence dans Référentiels et Paramètres → Paramètres. Définies dans la pile, elles priment et verrouillent le champ. CA : `LDAP_CA_CERT=/certs/<fichier>` |
 
 ### Nginx Proxy Manager
 
 Proxy host : nom de domaine public, schéma `http`, hôte `simcity`, port `3000`, certificat
-SSL dans l'onglet SSL (Force SSL). Ajouter une *custom location* `/api/cron/` qui refuse
+SSL dans l'onglet SSL (Force SSL). Ajouter une _custom location_ `/api/cron/` qui refuse
 tout (`deny all;` dans la configuration avancée) : ces routes ne servent qu'au conteneur
 cron, par le réseau interne.
 

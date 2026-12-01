@@ -1027,9 +1027,12 @@ async function Securite({
             {texteLdap(
               "ldap_ca_cert",
               <>
-                Fichier CA (PEM) <span className="label-normal">(optionnel, chemin serveur)</span>
+                Fichier ou dossier CA{" "}
+                <span className="label-normal">
+                  (chemin dans le conteneur ; vide = tous les certificats de /certs)
+                </span>
               </>,
-              "/certs/ca.pem",
+              "/certs",
               true,
             )}
             {texteLdap(

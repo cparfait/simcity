@@ -154,7 +154,7 @@ export const REGLAGES: readonly DefReglage[] = [
   {
     cle: "ldap_ca_cert",
     defaut: "",
-    libelle: "Chemin d'un fichier CA (PEM), optionnel",
+    libelle: "Fichier ou dossier CA (PEM / DER) ; vide = /certs",
     env: "LDAP_CA_CERT",
   },
   {

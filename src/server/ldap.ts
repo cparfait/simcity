@@ -7,9 +7,9 @@
  * - groupe des super-administrateurs : l'appartenance est relue à chaque connexion
  *   (`isAdmin` : true / false, ou null quand aucun groupe n'est configuré).
  */
-import { existsSync, readFileSync } from "node:fs";
 import { Client, type ClientOptions } from "ldapts";
 import { estVrai } from "@/server/config-store";
+import { type ChargementCa, chargerCa, expliquerErreurTls, listeCa } from "@/server/ldap-ca";
 import { journal } from "@/server/log";
 
 export type ConfigLdap = Record<string, string>;
@@ -27,7 +27,14 @@ export function ldapActif(cfg: ConfigLdap): boolean {
   return estVrai(cfg.ldap_enabled) && Boolean((cfg.ldap_server ?? "").trim());
 }
 
-type Serveur = { url: string; ssl: boolean; port: number; options: ClientOptions };
+type Serveur = {
+  url: string;
+  ssl: boolean;
+  port: number;
+  options: ClientOptions;
+  /** Autorités chargées pour le LDAPS (null en LDAP clair). */
+  ca: ChargementCa | null;
+};
 
 /** URI et options TLS (port de ldap_build_uri / ldap_open_connection). */
 export function construireServeur(cfg: ConfigLdap): Serveur {
@@ -45,18 +52,17 @@ export function construireServeur(cfg: ConfigLdap): Serveur {
   const port = Number.parseInt(cfg.ldap_port ?? "0", 10) || (ssl ? 636 : 389);
   const url = `${ssl ? "ldaps" : "ldap"}://${host}:${port}`;
   const options: ClientOptions = { url, timeout: 8000, connectTimeout: 8000 };
+  let ca: ChargementCa | null = null;
   if (ssl) {
     // Validation fail-closed : seul un « 0 » explicite la coupe.
     const valider = (cfg.ldap_validate_cert ?? "1") === "" || estVrai(cfg.ldap_validate_cert);
     const tls: Record<string, unknown> = { rejectUnauthorized: valider };
-    const ca = (cfg.ldap_ca_cert ?? "").trim();
-    if (ca) {
-      if (existsSync(ca)) tls.ca = [readFileSync(ca)];
-      else journal.avert("ldap", "Certificat CA introuvable", { chemin: ca });
-    }
+    ca = chargerCa(cfg.ldap_ca_cert);
+    if (ca.erreur) journal.avert("ldap", "Certificat CA", { erreur: ca.erreur });
+    if (ca.certificats.length) tls.ca = listeCa(ca.certificats);
     options.tlsOptions = tls;
   }
-  return { url, ssl, port, options };
+  return { url, ssl, port, options, ca };
 }
 
 /** Échappe une valeur pour un filtre LDAP (RFC 4515). */
@@ -189,15 +195,22 @@ export async function testerConnexionLdap(cfg: ConfigLdap): Promise<[boolean, st
   const proto = serveur.ssl
     ? `LDAPS (port ${serveur.port})`
     : `LDAP non chiffré (port ${serveur.port})`;
+  const ca = serveur.ca;
+  const noteCa = ca?.erreur
+    ? ` Attention : ${ca.erreur}.`
+    : ca?.fichiers.length
+      ? ` CA : ${ca.fichiers.join(", ")} (${ca.certificats.length} certificat(s)).`
+      : "";
   try {
     if (cfg.ldap_bind_user && cfg.ldap_bind_password) {
       await client.bind(cfg.ldap_bind_user, cfg.ldap_bind_password);
-      return [true, `Connexion et authentification réussies via ${proto}.`];
+      return [true, `Connexion et authentification réussies via ${proto}.${noteCa}`];
     }
     await client.bind("", "");
-    return [true, `Connexion au serveur réussie via ${proto} (aucun compte de service).`];
+    return [true, `Connexion au serveur réussie via ${proto} (aucun compte de service).${noteCa}`];
   } catch (e) {
-    return [false, `Échec de connexion LDAP : ${e instanceof Error ? e.message : String(e)}`];
+    const msg = expliquerErreurTls(e instanceof Error ? e.message : String(e));
+    return [false, `Échec de connexion LDAP : ${msg}${noteCa}`];
   } finally {
     await client.unbind().catch(() => {});
   }
