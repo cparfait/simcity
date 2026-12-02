@@ -256,6 +256,41 @@ export function etapesDuFormulaire(form: FormData): EtapeCircuit[] | null {
   return etapes.length ? etapes : null;
 }
 
+const BLOC_MAIL =
+  'style="margin:12px 0;padding:10px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;"';
+const TITRE_MAIL =
+  '<div style="font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase;margin-bottom:6px;">';
+
+/** Équipement actuel du bénéficiaire (et de l'agent remplacé) pour l'e-mail de visa. */
+async function equipementMail(req: Demande): Promise<string> {
+  let html = `<div ${BLOC_MAIL}>${TITRE_MAIL}📦 Équipement actuel de l'agent</div>${
+    req.agentId
+      ? await equipementHtml(req.agentId)
+      : '<div style="font-size:.85rem;color:#64748b;font-style:italic;">Agent non rattaché au référentiel : équipement actuel inconnu.</div>'
+  }</div>`;
+  const remplace = req.replaceAgent
+    ? await trouverAgent(req.replacedAgentEmail, req.replacedAgentName ?? "")
+    : null;
+  if (remplace) {
+    const nom = `${remplace.firstName ?? ""} ${remplace.lastName ?? ""}`.trim();
+    html += `<div ${BLOC_MAIL}>${TITRE_MAIL}♻️ Équipement de l'agent remplacé (${h(nom)})</div>${await equipementHtml(remplace.id)}</div>`;
+  }
+  return html;
+}
+
+/** Visas déjà rendus et leurs avis motivés, pour l'e-mail de visa (vide s'il n'y en a pas). */
+export function avisPrecedentsMail(etapes: Etape[]): string {
+  if (!etapes.length) return "";
+  const lignes = etapes.map((s) => {
+    const favorable = s.decision === "approuve";
+    const avis = s.avis
+      ? `<div style="margin-top:3px;padding:4px 8px;border-left:3px solid #4f46e5;background:#fff;white-space:pre-line;">« ${h(s.avis)} »</div>`
+      : '<div style="color:#64748b;font-style:italic;">Aucun avis rédigé.</div>';
+    return `<div style="margin-bottom:8px;font-size:.88rem;">${favorable ? "✅" : "⛔"} <strong>${h(s.label)}</strong>${s.validatorName ? ` — ${h(s.validatorName)}` : ""} <span style="color:#64748b;">(${favorable ? "favorable" : "défavorable"})</span>${avis}</div>`;
+  });
+  return `<div ${BLOC_MAIL}>${TITRE_MAIL}💬 Avis des visas précédents</div>${lignes.join("")}</div>`;
+}
+
 /** Envoi (ou relance) de l'e-mail de visa au valideur d'une étape : true ou un message. */
 export async function envoyerEtape(
   req: Demande,
@@ -267,7 +302,16 @@ export async function envoyerEtape(
     return "L'envoi des e-mails « Visa requis » est désactivé (Paramètres → Envoi d'e-mails).";
   }
   const url = await lienVisa(etape.token ?? "");
+  const [equipement, precedents] = await Promise.all([
+    equipementMail(req),
+    prisma.requestStep.findMany({
+      where: { requestId: req.id, ordre: { lt: etape.ordre }, decision: { not: null } },
+      orderBy: { ordre: "asc" },
+    }),
+  ]);
   const [sujet, html] = await rendreGabarit("visa", {
+    equipement,
+    avis_precedents: avisPrecedentsMail(precedents),
     validateur: etape.validatorName ? ` ${h(etape.validatorName)}` : "",
     rappel: rappel
       ? '<p style="color:#c2410c;"><strong>Rappel :</strong> cette demande attend votre avis depuis plusieurs jours.</p>'

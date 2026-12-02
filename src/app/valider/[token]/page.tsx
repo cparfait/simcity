@@ -73,6 +73,8 @@ export default async function Valider({ params }: { params: Promise<{ token: str
     s.request.status === "en_validation" &&
     s.request.currentStep === s.ordre;
   autres.sort((a, b) => Number(aViser(b)) - Number(aViser(a)));
+  // Visas déjà rendus avant cette étape, avec leur avis motivé.
+  const precedents = req.steps.filter((s) => s.ordre < etape.ordre && s.decision !== null);
   const enCours = req.steps.find((s) => s.ordre === req.currentStep);
   const erreur = flashes.find(([c]) => c === "danger")?.[1];
 
@@ -148,9 +150,40 @@ export default async function Valider({ params }: { params: Promise<{ token: str
           </div>
         </div>
 
+        {precedents.length ? (
+          <div className="info blanc">
+            <div className="surtitre">💬 Avis des visas précédents</div>
+            {precedents.map((s) => (
+              <div className="visa-precedent" key={s.id}>
+                <div>
+                  {s.decision === "approuve" ? "✅" : "⛔"} <strong>{s.label}</strong>
+                  {s.validatorName ? ` — ${s.validatorName}` : ""}{" "}
+                  <span className="meta">
+                    {s.decision === "approuve" ? "favorable" : "défavorable"}
+                    {s.decidedAt ? `, le ${dateA(s.decidedAt)}` : ""}
+                  </span>
+                </div>
+                {s.avis ? (
+                  <div className="avis-precedent">« {s.avis} »</div>
+                ) : (
+                  <div className="meta">Aucun avis rédigé.</div>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : null}
+
         {req.agentId ? (
           <Dotation titre="📦 Équipement actuel de l'agent (parc DSI)" html={dotation} />
-        ) : null}
+        ) : (
+          <div className="info">
+            <div className="surtitre">📦 Équipement actuel de l'agent (parc DSI)</div>
+            <div className="meta">
+              Agent non rattaché au référentiel de la DSI : son équipement actuel n'est pas connu de
+              l'outil.
+            </div>
+          </div>
+        )}
         {remplace ? (
           <Dotation
             titre={`♻️ Équipement de l'agent remplacé (${`${remplace.firstName ?? ""} ${remplace.lastName ?? ""}`.trim()})`}

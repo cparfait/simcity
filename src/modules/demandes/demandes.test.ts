@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  avisPrecedentsMail,
+  type Etape,
   emailValide,
   etapeActive,
   etapesDuFormulaire,
@@ -58,5 +60,32 @@ describe("libellés", () => {
     expect(motifs("")).toContain("Obsolescence");
     expect(emailValide("a@b.fr")).toBe(true);
     expect(emailValide("a@b")).toBe(false);
+  });
+});
+
+describe("avisPrecedentsMail", () => {
+  const etape = (o: Partial<Etape>) =>
+    ({
+      id: 1,
+      label: "D.S.I.",
+      validatorName: null,
+      decision: "approuve",
+      avis: null,
+      ...o,
+    }) as Etape;
+
+  it("est vide au premier visa", () => {
+    expect(avisPrecedentsMail([])).toBe("");
+  });
+
+  it("reprend chaque visa rendu et échappe l'avis", () => {
+    const html = avisPrecedentsMail([
+      etape({ validatorName: "Paul", avis: "OK <b>urgent</b>" }),
+      etape({ id: 2, label: "D.G.S.", decision: "refuse" }),
+    ]);
+    expect(html).toContain("Paul");
+    expect(html).toContain("&lt;b&gt;urgent&lt;/b&gt;");
+    expect(html).toContain("défavorable");
+    expect(html).toContain("Aucun avis rédigé.");
   });
 });

@@ -42,7 +42,7 @@ export const GABARITS: Record<string, Gabarit> = {
     label: "Visa requis (valideur du circuit)",
     subject: "Visa requis — Demande de téléphone {numero}",
     title: "Visa requis",
-    body: '<p>Bonjour{validateur},</p>{rappel}<p>La demande de téléphone <strong>{numero}</strong> ({type}) pour <strong>{beneficiaire}</strong>{service} attend votre visa <strong>« {etape} »</strong>.</p>{bouton}<p style="font-size:13px;color:#666;">Ou copiez ce lien dans votre navigateur :<br><a href="{lien}" style="color:#4f46e5;">{lien}</a></p><p style="font-size:13px;color:#666;">Aucun compte n\'est nécessaire : ce lien vous est personnel.</p>',
+    body: '<p>Bonjour{validateur},</p>{rappel}<p>La demande de téléphone <strong>{numero}</strong> ({type}) pour <strong>{beneficiaire}</strong>{service} attend votre visa <strong>« {etape} »</strong>.</p>{avis_precedents}{equipement}{bouton}<p style="font-size:13px;color:#666;">Ou copiez ce lien dans votre navigateur :<br><a href="{lien}" style="color:#4f46e5;">{lien}</a></p><p style="font-size:13px;color:#666;">Aucun compte n\'est nécessaire : ce lien vous est personnel.</p>',
   },
   validee: {
     label: "Demande validée (notification DSI)",
@@ -191,6 +191,8 @@ export const VARIABLES: Record<string, Record<string, string>> = {
     beneficiaire: "nom du bénéficiaire",
     service: "service, précédé de « — service » (peut être vide)",
     etape: "libellé du visa",
+    avis_precedents: "avis des visas déjà rendus (vide au premier visa)",
+    equipement: "équipement actuel de l'agent (et de l'agent remplacé)",
     bouton: "bouton « Examiner et viser »",
     lien: "URL du lien de visa",
   },
