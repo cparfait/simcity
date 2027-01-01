@@ -2,7 +2,7 @@
 # tâche à SON heure (POST /api/cron/<tâche>) ; l'application ne décide rien de
 # l'horaire. Lancer une tâche à la main :
 #   docker compose exec cron run-task sauvegarde
-FROM alpine:3.24
+FROM alpine:3.25
 RUN apk upgrade --no-cache && apk add --no-cache curl tzdata
 ENV TZ=Europe/Paris
 COPY crontab /etc/crontabs/root
